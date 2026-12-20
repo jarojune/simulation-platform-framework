@@ -1,0 +1,150 @@
+# Platform Foundation Architecture and Requirements Specification
+
+Status: **proposed for owner review (F0)** | Revision: 0.1 | 2026-12-20
+
+## 1. Purpose and scope
+
+Provide common engineering application infrastructure so specialist products reuse verified engines
+and workflows without moving application concerns into the physics repository. First prove a
+bounded water-network workflow, then demonstrate reuse in thermal modeling. Do not begin with a
+general multiphysics workbench. The framework is not a new solver, an engine certification
+authority, a design approval system or a replacement for engineering judgment.
+
+## 2. Repository ownership and dependency direction
+
+```mermaid
+flowchart TD
+  Apps["Specialist applications: water / thermal"] --> Platform["Platform framework"]
+  Platform --> Adapter["Engine adapter boundary"]
+  Adapter --> Engine["Released simulation engines + runtime"]
+  Adapter -. alternative host .-> Protocol["simengr JSON protocol"]
+  Platform --> Data["Run store / artifacts"]
+  AI["Optional AI gateway"] --> Platform
+```
+
+Applications own domain UI, workflows, component presentation and product release decisions.
+Framework packages own common model editing contracts, orchestration, validation, run persistence,
+result access and shared components. The engine repository owns equations, numerical algorithms,
+engine contracts, verification records and replay. No reverse dependency is allowed. Adapters must
+not introduce alternative physical computations or modify engine tolerances.
+
+## 3. Logical architecture and package boundaries
+
+| Module | Responsibility | Phase |
+| --- | --- | --- |
+| contracts | Versioned project/model/run/result/diagnostic interfaces and schema boundaries | F1 |
+| model | Editable model graph or domain model, stable IDs, domain component registry, undo/redo | F1/F3 |
+| engines | Discover and select pinned engines; adapt manifests, input, outputs and diagnostics | F1/F2 |
+| execution | Run lifecycle, immutable request, cancellation, execution transport, progress | F2 |
+| persistence | Model revisions, immutable run records, artifact retrieval, import/export | F2 |
+| validation | Schema, topology, units, envelope, result usability and evidence status | F1/F2 |
+| visualization | Result tables, plots and reusable editor/diagram primitives | F3 |
+| reports | Traceable tables, units, assumptions, provenance and evidence references | F3 |
+| studies | Scenario comparisons, sweeps, sensitivity and optimization orchestration | F4 |
+| coupling | Explicit exchange contracts, units, convergence and error reporting | Later |
+| ai | Provider-neutral gateway, tool policy, structured proposals, evaluation | F4+ |
+
+These are logical modules, not an instruction to publish eleven packages immediately. Start with
+contracts and an adapter boundary; split only when the dependency boundary is useful. UI imports
+contracts and services; domain-agnostic services must not import UI, browser APIs or application
+code. Infrastructure implements ports rather than forcing storage/provider choices into contracts.
+
+## 4. Technology recommendation (not yet accepted)
+
+- TypeScript with strict checking and ESM; pnpm workspace; Node LTS, compatible with upstream.
+  Proposed Node 24 baseline, with runtime compatibility tested against supported engine versions.
+- Use released, pinned @simengr packages and the upstream runtime; browser-first execution through
+  a worker when appropriate. A Node/service host remains possible. No source duplication.
+- React and Vite are candidate web UI tooling; select during the F3 product spike, not F0.
+- Use portable versioned JSON schemas and files for initial persistence; defer database choice
+  until requirements for collaboration, scale and access control exist.
+- Node test runner or upstream-compatible tooling for pure contracts; browser integration tests
+  when a UI exists. Add TypeScript compiler, lint, formatting and dependency checks with F1.
+- No cloud vendor, database, AI provider, publishing scope or license selected at F0.
+
+## 5. Requirements and acceptance evidence
+
+| ID | Requirement | Evidence / exit condition |
+| --- | --- | --- |
+| ARCH-01 | Enforce repository dependency direction; no embedded physics solver. | Dependency boundary checks and adapter review. |
+| MOD-01 | Versioned model revisions, stable element IDs, explicit inputs/assumptions and SI conversion. | Roundtrip, migration, invalid-input and unit tests. |
+| ENG-01 | Discover engine/version/contract, schema and capabilities; reject unsupported combinations. | Manifest fixture and actual engine compatibility tests. |
+| VAL-01 | Validate schema, references, topology and applicable engine envelope before a run. | Invalid model tests; diagnostics identify fields/elements. |
+| RUN-01 | Immutable validated run requests; pin engine/runtime version and execution options, including seed. | Request mutation and repeat/replay tests. |
+| RUN-02 | Explicit lifecycle and terminal outcome; retained cancellation/failure diagnostics. | State-transition, timeout and cancel tests. |
+| RES-01 | Map full-precision outputs to stable element IDs; keep display floats separate. | Ordering/reversal tests and precision comparison. |
+| PROV-01 | Preserve original engine run record, model revision, engine and runtime IDs/version, environment and evidence reference. | Export/import and reproducibility test. |
+| VAL-02 | Preserve solver/ledger/envelope diagnostics; do not equate completion with trustworthy output. | Nonconverged and out-of-envelope fixtures. |
+| VIZ-01 | Accessible inputs, result tables/plots with units, warnings and selection by element ID. | UI workflow and result mapping tests. |
+| REP-01 | Reports trace back to immutable inputs, result artifacts and evidence claims. | Report provenance and precision review. |
+| AI-01 | AI proposes structured actions only through authorized tools and requires approval for changes/runs. | Policy, invalid proposal, approval and prompt-injection tests. |
+
+## 6. Contracts and data
+
+Proposed platform-level records: Project (ID, schema version, metadata); ModelRevision (immutable
+ID, parent revision, component stable IDs, domain payload, units/assumptions); RunRequest (revision,
+engine/version/contract, params, explicit model, approved actions/input history, seed, solver/time
+settings); RunRecord (request, status, runtime/host versions, diagnostics, original upstream record,
+result references and evidence links); Study (base revision, scenario definitions, run IDs).
+
+Define these concretely in F1, with schema versions and explicit migration policy. Platform editor
+metadata is separate from the engine's structured model; the adapter deterministically projects
+the latter and stores the element-ID to output-index mapping. Preserve engine numeric encoding,
+including documented special values; reject invalid or nonfinite physical inputs unless the engine
+contract explicitly permits them. Never interpret display snapshots as full-precision results.
+
+### Upstream compatibility
+
+The upstream [contract additions](https://github.com/jarojune/simulation-engine-repository/blob/main/docs/adr/0027-model-input-and-results.md)
+specify `manifest.modelInput` (JSON Schema subset plus examples), model fixed for a run, and
+per-element `results` with declared units/dimensions and array order. Respect the manifest and
+the versioned kernel/runtime APIs rather than invent a competing engine protocol. The
+[solver ledger ADR](https://github.com/jarojune/simulation-engine-repository/blob/main/docs/adr/0028-solver-ledger-class.md)
+defines solver tolerance and a not-converged diagnostic. Surface those without weakening bounds.
+The [simengr protocol](https://github.com/jarojune/simulation-engine-repository/blob/main/docs/protocol.md)
+defines JSON lines, protocol version 1, and special numeric representations.
+
+As of F0 review, upstream README describes some Phase 4/5 capabilities as unreleased.
+Use explicitly marked fixtures or mock adapters during early development. Pin and record actual
+released versions and verify real integration before a product claim. The framework may add
+metadata around engine run records but must not replace their replay format.
+
+## 7. Execution workflow
+
+1. Create/edit a domain model; save a revision and explicit assumptions.
+2. Resolve engine and contract; project model to engine input and validate; show warnings/errors.
+3. Approve a run request; capture immutable inputs and version identifiers.
+4. Execute through the adapter and upstream driver or protocol; retain progress and diagnostics.
+5. Store results and original run record together; link engine evidence and environment.
+6. Display/report units, assumptions, limitations and result usability. Compare scenarios only
+   with compatible definitions and precision.
+
+Job state (queued/running/completed/failed/cancelled) is separate from usability (unassessed,
+usable within stated scope, warning, unreliable). A completed job can be unreliable.
+
+## 8. AI architecture and controls
+
+An optional model gateway normalizes provider requests; a context layer retrieves only approved
+model revisions, manifests and relevant evidence; a tool registry describes typed actions; an
+orchestrator proposes plans, asks clarifying questions and obtains explicit confirmation for
+model mutations and execution. Trusted framework tools validate and execute. AI never supplies
+solver outputs, alters engine tolerances, silently supplies missing physical assumptions, or
+promotes unsupported conclusions. Reports attribute AI-generated narrative and cite actual run
+artifacts. Store approval and tool outcomes; redact secrets and avoid transferring confidential
+model contents to providers without authorization. AI must be optional: core workflow works without it.
+
+## 9. Nonfunctional requirements
+
+Reproducibility is scoped to tested engine versions, runtime and environments; do not promise
+cross-host bitwise agreement beyond upstream verified guarantees. Keep pure transformations
+deterministic, track timeouts and resource limits, use accessible labels and units, avoid vendor
+lock-in, validate imported payloads, isolate untrusted execution, protect secrets and require
+reviewed dependencies. No remote upload by default for local models. Define performance and
+scale budgets using the reference workflow, rather than claiming an unmeasured capacity.
+
+## 10. Owner decisions before implementation
+
+Review [ADR 0001](adr/0001-repository-boundaries-and-stack.md) for repository structure, technology
+direction and proposed phase gates. Confirm licensing separately before outside contributions or
+package publishing. Agree which released engine versions and first water workflow will form the
+F2/F3 acceptance case. See [roadmap](roadmap.md) and [verification strategy](verification.md).
