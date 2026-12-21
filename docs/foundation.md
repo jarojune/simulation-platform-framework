@@ -87,6 +87,7 @@ independent of AI. Add package boundaries only when justified by reuse or separa
 | RES-01 | Map full-precision outputs to stable element IDs; keep display floats separate. | Ordering/reversal tests and precision comparison. |
 | PROV-01 | Preserve original engine run record, model revision, engine and runtime IDs/version, environment and evidence reference. | Export/import and reproducibility test. |
 | VAL-02 | Preserve solver/ledger/envelope diagnostics; do not equate completion with trustworthy output. | Nonconverged and out-of-envelope fixtures. |
+| VAL-03 | Reference scope-specific measured validation evidence; support reusable validation studies in later phases. | Evidence-reference contract tests in F1; measured-data comparison and validation workflow evidence in later phases. |
 | VIZ-01 | Accessible inputs, result tables/plots with units, warnings and selection by element ID. | UI workflow and result mapping tests. |
 | REP-01 | Reports trace back to immutable inputs, result artifacts and evidence claims. | Report provenance and precision review. |
 | AI-01 | AI proposes structured actions only through authorized tools and requires approval for changes/runs. | Policy, invalid proposal, approval and prompt-injection tests. |
@@ -183,6 +184,13 @@ deterministic, track timeouts and resource limits, use accessible labels and uni
 lock-in, validate imported payloads, isolate untrusted execution, protect secrets and require
 reviewed dependencies. No remote upload by default for local models. Define performance and
 scale budgets using the reference workflow, rather than claiming an unmeasured capacity.
+
+### Physical validation infrastructure (F1-D5)
+
+The framework will support measured-data validation studies and evidence handling as reusable
+services, progressively per the roadmap. Reference scoped evidence rather than a blanket validation
+status; distinguish engine physical model validation from application model/use-case validation.
+F1 establishes reference contracts only. See [verification strategy](verification.md).
 
 ## 10. Governance, licensing and remaining decisions
 
