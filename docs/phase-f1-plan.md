@@ -1,0 +1,186 @@
+# F1 implementation plan — core framework
+
+**Status:** Proposed for owner review | Revision 0.1 | 2026-12-21
+
+F0 is formally accepted. This plan proposes F1 scope and decisions; it does not authorize
+implementation. Owner approval of the plan is required before production code is added.
+
+## 1. Objective and scope
+
+Create a small, headless, strict TypeScript foundation: versioned contracts, runtime validation,
+model-revision and stable-ID handling, units/engine-input mapping, manifest-driven registry and
+a deterministic fixture adapter. Establish repeatable developer and CI checks. This phase ends
+at a validated, prepared run request and a tested adapter boundary; it does not establish a
+production simulation runtime or numerical accuracy.
+
+In scope: ARCH-01, MOD-01, ENG-01 (fixture/contract portion), ENG-02, VAL-01 (declared schema,
+references, topology and envelope), RUN-01 (immutable prepared request), RES-01 (fixture
+mapping), PROV-01 (record shape only), VAL-02 (diagnostic propagation on fixtures).
+Actual run lifecycle, timeouts/cancellation, real engine execution, artifact persistence/replay,
+cross-host verification, UI, reporting, studies, AI tools, coupling and package publishing are
+out of scope and remain later phases. No new physics or numerical algorithms.
+
+## 2. Upstream dependency and compatibility inventory
+
+Inspect and record released engine/kernel/runtime package identities, exact versions, exports,
+contract support, manifest evidence paths and licenses at step F1.0. Pin the upstream commit
+used for documentary fixtures, separately from the verified published package version.
+Never equate a version in a source package.json with a published release.
+
+Baseline evidence from the [engine repository](https://github.com/jarojune/simulation-engine-repository):
+the README describes contract v2 engines, published thermal/stochastic engines, and some
+Phase 4/5 features (structured model input, full-precision element results, solver ledgers,
+run records and protocol) as unreleased. The source kernel package declares 0.3.0 and runtime
+0.1.0; do not assume those versions contain all unreleased features. Recheck on implementation.
+[ADR 0027](https://github.com/jarojune/simulation-engine-repository/blob/main/docs/adr/0027-model-input-and-results.md)
+defines optional modelInput, schema subset, fixed-per-run model and ordered results arrays.
+[ADR 0028](https://github.com/jarojune/simulation-engine-repository/blob/main/docs/adr/0028-solver-ledger-class.md)
+defines not-converged and solver ledger semantics. Inspect the
+[protocol](https://github.com/jarojune/simulation-engine-repository/blob/main/docs/protocol.md)
+for special numeric encoding and boundary behavior. No external production engine dependency.
+
+F1 fixtures may model documented unreleased behavior but must carry source commit/version,
+capability status and conspicuous fixture labels, and cannot satisfy real integration acceptance.
+Pin an actually released package only if needed; select and verify the F2 real-engine baseline
+separately. Record genuine engine gaps in the native-engine-first register, not local workarounds.
+
+## 3. Proposed workspace and dependency policy
+
+Start with two internal private workspace packages (names provisional; no npm publication):
+`packages/contracts` and `packages/core`. Contracts hold JSON-compatible domain-neutral types,
+schema definitions and diagnostic vocabulary. Core contains model/validation and registry/adapter
+modules, depending on contracts only within the platform. Domain-specific fixture validators and
+adapters live in tests/fixtures; no production hydraulic or thermal model implementation in F1.
+Share no source across repositories. Prefer named imports, explicit public exports, no import of
+package internals, no cycles, no UI/DOM, Node-only APIs, storage, network or AI dependencies in
+portable core. Node built-ins permitted in tooling/test harness. Adapter integration can depend on
+pinned released upstream packages in F2.
+
+Use strict ESM TypeScript, Node 24, pnpm workspace with exact package-manager/dependency pins,
+frozen lockfile install, declarations and deterministic builds. Prefer tooling aligned with the
+engine repository: TypeScript, ESLint + TypeScript ESLint, Prettier, and dependency-cruiser or
+equivalent automated import checks; Node test runner on built JS, or Vitest if test needs justify
+it. Evaluate a standards-compliant JSON Schema 2020-12 validator (e.g. Ajv 2020) versus an upstream
+public validation API. Reuse upstream validation for engine schemas where available. Do not silently
+ignore schema keywords, or reimplement a general-purpose validator; pin/review any runtime library,
+test browser compatibility, disable coercion/default insertion and remote schema resolution. Exact
+tool versions, published availability, peer dependencies and licenses verified in F1.0 before adoption.
+
+## 4. Proposed contracts and invariants
+
+Names and wire shape are proposed, with schema IDs and `schemaVersion: 1` managed independently of
+package versions. Runtime validation is required at every trust boundary.
+
+| Record | Minimum contents/invariant |
+| --- | --- |
+| Project | project ID, schema version, metadata, references to model revisions/studies; no embedded mutable engine state |
+| ModelRevision | revision ID, project ID, parent revision (optional), domain schema ID/version, stable component IDs, immutable domain payload, explicit assumptions, units and editor metadata separate from solver input |
+| EngineDescriptor | engine ID, exact version, contract version, manifest/schema provenance, declared capabilities and platform-tested status, evidence references, fixture flag |
+| RunRequest | run/request ID, exact revision and engine version/contract, explicit projected model where supported, resolved parameters, initial/boundary conditions where applicable, seed, settings and ordered approved actions/input events; immutable validated snapshot |
+| Diagnostic | stable code, severity, blocking status, source, field/element pointer, message, optional numerical value/unit; preserve native codes and data |
+| ResultEnvelope | result keys, declared quantity/unit, full-precision values, optional stable element IDs, metadata; visualization samples distinctly typed |
+| RunRecord | request, terminal outcome or lifecycle status, separate result usability, native record/artifact references, versions/environment/evidence; no store implementation |
+| Study | minimal versioned scenario/run reference contract only; no sweep execution |
+
+IDs are opaque stable strings; use supplied ID factory at creation boundaries, reject empty and
+duplicate IDs and invalid references. Reordering or renaming an element cannot change identity.
+Revisions immutable by validated deep copy and read-only APIs, not merely TypeScript readonly.
+Do not derive semantic identity from array position. Domain payloads are validated through a
+registered domain-specific schema/validator rather than a mandatory universal graph. A change
+to physical inputs creates a revision/run; editor-only metadata never leaks into engine inputs.
+Require explicit assumptions and actual resolved defaults before run preparation.
+
+Schema policy: JSON Schema as data, explicit local IDs/version, reject unknown versions; no silent
+migration, data loss or automatic coercion. Additive compatible updates documented; breaking
+changes require a new schema version and explicit tested migration. No fake legacy format; test
+unknown-version refusal and a migration mechanism with synthetic fixtures if appropriate.
+Reject unknown fields in platform record schemas where controlled; preserve opaque engine-native
+payload exactly, not via lossy JSON serialization. Bound sizes/depth for untrusted imports; reject
+prototype-dangerous keys and remote refs; stable diagnostics using JSON Pointer/element IDs.
+Use upstream numeric representation for native records (including tagged special numeric values
+where contract permits). Nonfinite physical input rejected unless explicitly permitted; reject
+ambiguous numeric strings and missing required values. Distinguish missing result from zero.
+
+## 5. Units, model projection and validation
+
+Use the upstream quantity/dimension registry/public helpers where available as authority; no
+duplicated engineering constants or general physical equation code. Convert supported display
+units to canonical SI or explicitly declared engine units/dimensionless values at adapter boundary.
+For F1 implement a limited documented conversion set via upstream API or typed unit conversion
+port and fixtures; include affine temperature conversions only if supported with distinct absolute
+and difference quantities. Reject unknown/incompatible units, nonfinite values, overflow and
+unsupported conversions; preserve original display units/assumptions outside engine payload.
+
+Validation stages: parse/schema/version → domain references and topology → units/dimensions →
+manifest capability and param/schema checks → applicable envelope/solver-purpose diagnostics →
+prepared request. Distinguish fatal errors from documented warnings; never silently clamp or
+supply missing physical assumptions. Respect upstream engine rules for allowed ranges, envelope
+and declared defaults; preserve diagnostics and report unsupported checks rather than claiming
+validation. Domain topology semantics live in a domain validator port; no universal graph solver.
+
+## 6. Registry and adapter boundary
+
+Register immutable engine descriptors explicitly (no remote discovery, no arbitrary code loading).
+Select an exact engine ID/version/contract and declared capability; reject duplicate registrations,
+missing versions, unsupported contract/capability and fixture selection for production intents.
+An adapter exposes describe/prepare, result mapping and fixture execution boundary; actual engine
+driver orchestration is F2. Prepare performs a validated deterministic domain-to-engine projection
+and records element ID ↔ native index mapping, exact resolved settings, and validation evidence.
+Keep mapping scoped to the revision and result declaration; reject duplicate/missing ID, wrong
+length or key/quantity and stale revision. Copy returned Float64 values to avoid aliasing; do not
+substitute display snapshots. Retain signed zero/native nonfinite semantics where documented;
+copy native diagnostics without suppressing errors or conflating solver completion with usability.
+
+Test two synthetic domains: a structured network fixture with junction/edge arrays and per-element
+results, and a non-network/parameter-only fixture (scalar or grid metadata). Use fixed synthetic
+outputs, not fabricated solver claims, mock labels and predictable refusal/nonconvergence outcomes.
+Fixture harness exercises request immutability and adapter mapping, not physics, runtime replay or
+production execution. Prepare the interfaces for F2 without implementing a job scheduler.
+
+## 7. Steps and deliverables
+
+| Step | Deliverable | Exit evidence |
+| --- | --- | --- |
+| F1.0 | Dependency/contract compatibility inventory, approved schema/tool choices and work plan | Exact pins/licensing/release evidence; fixture provenance; decision record |
+| F1.1 | Private pnpm workspace, strict TypeScript/ESM, test and CI infrastructure | Frozen install, build, typecheck, lint, formatting, boundary and foundation checks pass from clean checkout |
+| F1.2 | Versioned contracts and runtime schemas; immutable revision utilities | Valid/invalid schema fixtures, schema version refusal, roundtrip, mutation isolation, stable IDs |
+| F1.3 | Validation and unit/domain projection services | Negative tests for dimensional mismatch, missing inputs, duplicate/dangling IDs, invalid topology, unsupported schema and envelope violations |
+| F1.4 | Manifest-driven registry and adapter boundary with two fixture domains | Contract/capability mismatch refusal, mock provenance, deterministic preparation, precise mapping, diagnostic preservation, production fixture refusal |
+| F1.5 | Conformance harness, requirements traceability and review | Tests and CI record; implementation findings and future priorities separate; owner accepts F1 before F2 |
+
+Each work item is a reviewable branch/PR. If implementation exposes a new decision or scope
+change, record a proposed ADR; stop that work pending owner judgment. F1.0 is a go/no-go
+for tool choices and upstream capability baseline, not a commitment to unreleased functionality.
+
+## 8. Acceptance matrix (F1 gate)
+
+| Criterion | Requirement IDs | Measurable test/evidence |
+| --- | --- | --- |
+| Reproducible toolchain | ARCH-01 | Clean checkout frozen install; one verify command runs lint, format, strict typecheck, boundary check, unit tests, foundation smoke, build. CI same commands. |
+| Dependency separation | ARCH-01 | Negative boundary test rejects forbidden reverse/cross-package/host imports; no cycles or production solver code. |
+| Contract integrity | MOD-01, RUN-01, PROV-01 | Each record has valid and invalid examples; roundtrip retains values; invalid version rejected; editing source objects cannot alter prepared request or revision. No replay claim. |
+| Domain and units | MOD-01, VAL-01 | Two structurally different domain fixtures; valid/invalid topology/references; roundtrip conversion with explicit tolerance, rejects mismatched dimensions/unknown units/nonfinite inputs. |
+| Registry | ENG-01, ENG-02 | Exact version and capability acceptance/refusal, duplicate refusal, fixture cannot be presented as production, upstream source/availability recorded, gap workflow documented. |
+| Mapping | RES-01 | Reordered/renamed elements map by stable ID; wrong result length or declaration rejected; full precision and signed zero retained when applicable. |
+| Diagnostic handling | VAL-02 | Warnings and errors remain distinguishable; nonconvergence cannot be marked usable; no silent clamp/default/coercion. |
+| Evidence | All F1 scope | Tests trace to requirement IDs; release and untested limitations documented; separate findings/future priorities; owner accepts F1. |
+
+Actual engine compatibility, RUN-02 full lifecycle, native replay and production result usability
+require F2. No numerical or physical validation claim from fixtures or software tests.
+
+## 9. Decisions for owner review
+
+| ID | Proposed decision |
+| --- | --- |
+| F1-D1 | Two private workspace packages (contracts/core); no package publication or speculative modules. |
+| F1-D2 | Approve strict tooling direction, defer exact pins and validator/test runner verification to F1.0. |
+| F1-D3 | Common versioned records and runtime schemas; domain payloads remain extensible; explicit migration/refusal policy. |
+| F1-D4 | Stable opaque IDs, immutable revisions/prepared requests, explicit unit conversion and assumptions. |
+| F1-D5 | Manifest-driven explicit registry with pinned version/capabilities and native-first gap policy. |
+| F1-D6 | Deterministic fixture adapter for structured and non-network domains, with production refusal; no real execution until F2. |
+| F1-D7 | Adopt the six-step sequence and acceptance matrix; owner sign-off on F1.0 choices and final F1 gate. |
+
+Acceptance of this plan authorizes only the F1 scope and staged work. F0 approval is not
+approval of these decisions. Record owner responses, revise the plan, and obtain explicit
+approval before implementation.
+
