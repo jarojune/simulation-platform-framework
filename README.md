@@ -10,6 +10,8 @@ verified engineering application is supplied by this repository yet.
 
 - [Platform Foundation Architecture and Requirements Specification](docs/foundation.md)
 - [Development roadmap and exit gates](docs/roadmap.md)
+- [F1 implementation plan](docs/phase-f1-plan.md)
+- [F1 review decision record](docs/review/f1-plan-decisions.md)
 - [Verification and validation strategy](docs/verification.md)
 - [Architecture decision register](docs/adr/README.md)
 - [F0 review findings and decision record](docs/review/f0-findings.md)

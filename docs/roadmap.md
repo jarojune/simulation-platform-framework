@@ -1,16 +1,16 @@
 # Development roadmap
 
-Status: F0 accepted by owner on 2026-12-21; F1 detailed plan requires approval. Phase boundaries are capability-based
+Status: F0 accepted by owner on 2026-12-21; F1 review decisions accepted; detailed plan requires formal approval. Phase boundaries are capability-based
 acceptance gates, not calendar commitments.
 
 | Phase | Deliverable | Exit gate |
 | --- | --- | --- |
 | F0 | Architecture and requirements, repository foundation, review workflow | All ten decisions consolidated; foundation checks pass; owner explicitly accepts F0. |
-| F1 | Shared model/run contracts, validation, registry and fixture adapter | Schemas versioned; units and stable IDs tested; invalid inputs rejected; layer checks pass. |
-| F2 | Execution, run store, provenance and actual engine integration | Reproducible bounded case on pinned released engine; failure/cancel handling and diagnostics tested; export/import replay. |
-| F3 | Water reference workflow: editor, run, tables/visualization and report; thermal reuse spike | End-to-end workflow proven; numerical mapping checked; model scope disclosed; reusable components demonstrated. |
-| F4 | Studies and optional controlled AI assistance | Repeatable sweeps, scenario comparisons and approved AI tool actions; evidence-based evaluation. |
-| F5+ | Optimization, calibration, uncertainty, coupling and additional application editions | Separate numerical/physical verification and reference workflow acceptance for each capability. |
+| F1 | Shared model/run contracts, scoped validation evidence references, validation, registry and fixture adapter | Schemas versioned; units and stable IDs tested; invalid inputs rejected; layer checks pass. |
+| F2 | Execution, run store, provenance including validation evidence and actual engine integration | Reproducible bounded case on pinned released engine; failure/cancel handling and diagnostics tested; export/import replay. |
+| F3 | Water reference workflow: editor, run, tables/visualization and report; basic measured-data comparisons; thermal reuse spike | End-to-end workflow proven; numerical mapping checked; model scope disclosed; reusable components demonstrated. |
+| F4 | Studies, reusable physical validation/statistical comparison and optional controlled AI assistance | Repeatable sweeps, scenario comparisons and approved AI tool actions; evidence-based evaluation. |
+| F5+ | Optimization, calibration, uncertainty, advanced validation, coupling and additional application editions | Separate numerical/physical verification and reference workflow acceptance for each capability. |
 
 F0–F3 need not wait for all upstream Phase 5 engines. Use documented interface fixtures for
 unfinished dependencies; mock-based acceptance cannot substitute for actual engine tests.
@@ -31,6 +31,18 @@ Water reference scope: begin with supported fixed-boundary, steady-state network
 do not claim pump, tank, transient, water-quality or field calibration support until engine
 coverage and validation exist. Thermal reference scope to be agreed against a released engine.
 
+## Physical validation development (F1-D5)
+
+- F1: scope-specific evidence-reference contracts only.
+- F2: preserve validation evidence through execution and provenance.
+- F3: basic measured-data comparison in reference applications where suitable evidence exists.
+- F4: reusable validation studies, dataset/reference management, comparison metrics, uncertainty-aware
+  acceptance, visualization and traceable reports.
+- F5+: calibration, uncertainty quantification and advanced validation capabilities.
+
+Detailed capabilities and measured-data acceptance cases require approval at each relevant phase;
+no physical validation claim follows from an evidence-reference contract or fixture.
+
 ## Phase governance
 
 Before each phase: propose the detailed plan, required decisions and measurable acceptance criteria.
@@ -39,6 +51,7 @@ owner acceptance before declaring the phase complete. Track scope changes in iss
 separate records of current implementation findings and future development priorities. Route engine
 capability gaps to the [candidate register](engine-candidates.md) and evaluate native candidates first.
 
-F1 detailed work and F2/F3 reference cases require separate approval. See
+See the [F1 implementation plan](phase-f1-plan.md). F1 detailed work and F2/F3 reference cases
+require separate approval. See
 [future development priorities](review/f0-future-priorities.md). No calendar estimates, market claims,
 or readiness certifications are established by this plan.

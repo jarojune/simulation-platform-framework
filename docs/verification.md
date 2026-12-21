@@ -1,6 +1,6 @@
 # Verification and validation strategy
 
-Status: accepted in F0 review. Distinguish platform software correctness, engine numerical verification,
+Status: accepted in F0 review; physical validation infrastructure addition accepted in F1-D5. Distinguish platform software correctness, engine numerical verification,
 and physical validation. Neither a passing platform test nor agreement with another solver
 establishes accuracy against measurements or design fitness.
 
@@ -8,8 +8,20 @@ establishes accuracy against measurements or design fitness.
 
 The engine repository verifies governing equations, numerical methods, conservation, convergence and
 reference agreement. The framework verifies software contracts, integration, mapping, run provenance
-and workflow correctness. Applications validate domain assumptions, intended use and physical
-predictive accuracy with suitable measured data. None inherits verification from another layer.
+and workflow correctness. The engine repository can establish engine-level physical model validation
+against measured data under defined conditions. Applications validate domain assumptions, actual model
+and intended use with suitable measured data. None inherits verification from another layer.
+
+### Reusable physical validation infrastructure
+
+The framework will progressively support measured dataset import, validation study configuration,
+comparison metrics/residuals, measurement uncertainty, acceptance criteria, discrepancy visualization
+and traceable validation reports. It manages evidence and provides comparison infrastructure, but
+appropriate engineering use and interpretation remain with the engine/application owners. Registry
+references are scope-specific (engine/version, phenomenon, source, conditions/range, uncertainty,
+criteria, results and limitations); absent evidence means not established. F1 implements references
+only, F2 provenance, F3 basic comparisons, F4 reusable validation studies and F5+ advanced validation.
+See the [roadmap](roadmap.md).
 
 | Level | What to test | Evidence |
 | --- | --- | --- |
