@@ -1,6 +1,6 @@
 # Development roadmap
 
-Status: F0 accepted by owner on 2026-12-21; F1 review decisions accepted; detailed plan requires formal approval. Phase boundaries are capability-based
+Status: F0 accepted by owner on 2026-12-21; F1 plan approved; F1.0 underway. Phase boundaries are capability-based
 acceptance gates, not calendar commitments.
 
 | Phase | Deliverable | Exit gate |
@@ -51,7 +51,6 @@ owner acceptance before declaring the phase complete. Track scope changes in iss
 separate records of current implementation findings and future development priorities. Route engine
 capability gaps to the [candidate register](engine-candidates.md) and evaluate native candidates first.
 
-See the [F1 implementation plan](phase-f1-plan.md). F1 detailed work and F2/F3 reference cases
-require separate approval. See
+See the [F1 implementation plan](phase-f1-plan.md). F1.0 tool choices and F2/F3 reference cases require separate approval. See
 [future development priorities](review/f0-future-priorities.md). No calendar estimates, market claims,
 or readiness certifications are established by this plan.

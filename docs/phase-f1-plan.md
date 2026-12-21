@@ -1,10 +1,10 @@
 # F1 implementation plan — core framework
 
-**Status:** Seven review decisions accepted; formal plan approval pending | Revision 0.2 | 2026-12-21
+**Status:** Seven review decisions accepted; formal plan approved | Revision 0.3 | 2026-12-21
 
 F0 is formally accepted. The seven F1 review decisions are [recorded](review/f1-plan-decisions.md),
-including the revised physical validation policy. Formal approval of this consolidated plan is
-required before implementation. F1.0 tool/dependency choices require owner sign-off before adoption.
+including the revised physical validation policy. The owner [formally approved](https://github.com/jarojune/simulation-platform-framework/pull/2#issuecomment-7919806826) this
+consolidated plan and commencement of F1.0. Tool/dependency choices require owner sign-off before adoption.
 
 ## 1. Objective and scope
 
@@ -199,7 +199,7 @@ require F2. No numerical or physical validation claim from fixtures or software 
 All seven decisions are accepted, six as recommended and F1-D5 with the approved physical validation
 addition. See the [decision record](review/f1-plan-decisions.md) for the individual owner responses.
 
-The formal plan approval authorizes only the F1 scope and staged work. F1.0 tool and released package
+The recorded formal plan approval authorizes only the F1 scope and staged work. F1.0 tool and released package
 choices still require owner sign-off; routine implementation proceeds within the approved plan.
-New architecture/scope decisions require explicit owner approval. No implementation before formal
-approval; no F2 implementation before formal F1 acceptance.
+New architecture/scope decisions require explicit owner approval. No F1.1 implementation before F1.0
+sign-off; no F2 implementation before formal F1 acceptance.

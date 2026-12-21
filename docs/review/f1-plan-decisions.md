@@ -1,7 +1,6 @@
 # F1 plan review decisions
 
-All seven review decisions accepted; six as recommended and F1-D5 revised. Formal approval of
-the consolidated [F1 plan](../phase-f1-plan.md) remains pending. This is a planning decision
+All seven review decisions accepted; six as recommended and F1-D5 revised. The consolidated [F1 plan](../phase-f1-plan.md) was [formally approved](https://github.com/jarojune/simulation-platform-framework/pull/2#issuecomment-7919806826); F1.0 may commence. This is a planning decision
 record, not an implementation review or release acceptance report.
 
 | ID | Topic | Decision | Summary | Evidence |
