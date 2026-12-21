@@ -1,6 +1,6 @@
 # Contributing
 
-F0 architecture decisions are accepted; final phase acceptance is pending. Work on a named branch tied to a phase or issue; submit a
+F0 architecture and phase closeout are accepted. Work on a named branch tied to a phase or issue; submit a
 pull request, include test evidence and risks, and leave architectural decisions to the owner.
 No direct changes to main after bootstrap unless expressly approved.
 

@@ -1,6 +1,6 @@
 # Development roadmap
 
-Status: accepted in F0 review; final F0 phase acceptance pending. Phase boundaries are capability-based
+Status: F0 accepted by owner on 2026-12-21; F1 detailed plan requires approval. Phase boundaries are capability-based
 acceptance gates, not calendar commitments.
 
 | Phase | Deliverable | Exit gate |

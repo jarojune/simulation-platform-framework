@@ -2,7 +2,8 @@
 
 Review completed 2026-12-21. Nine recommendations accepted unchanged; Q5 revised and accepted.
 All ten decisions are recorded in [PR #1](https://github.com/jarojune/simulation-platform-framework/pull/1).
-The decisions are accepted; final phase acceptance and merge remain pending.
+The decisions and final F0 phase were explicitly accepted on 2026-12-21.
+[Formal owner acceptance](https://github.com/jarojune/simulation-platform-framework/pull/1#issuecomment-7912906062).
 
 | Question | Topic | Decision | Approved finding | Evidence |
 | --- | --- | --- | --- | --- |
@@ -25,8 +26,9 @@ is retained in the PR history.
 - F0 contains repository documentation, governance, a planned package workspace, MIT license and
   automated foundation checks. It contains no production simulation packages, engine integrations,
   application UI or numerical validation.
-- The initial foundation branch passed two local smoke tests and GitHub Actions; those results
-  refer to the initial version, not the closeout revision. The final PR checks must pass again.
+- The closeout revision passed 3 local foundation tests, 20 file read-back checks and
+  [GitHub Actions](https://github.com/jarojune/simulation-platform-framework/actions/runs/50737063277).
+  Recheck the final acceptance-only documentation revision before merge.
 - The review establishes an approved architecture in principle, not demonstrated application
   readiness, numerical accuracy or measured physical validation.
 - Upstream engines and their verification evidence remain independently governed. Concrete
@@ -36,5 +38,5 @@ is retained in the PR history.
 
 The closeout revision consolidates decisions into the [foundation](../foundation.md),
 [ADRs](../adr/README.md), [roadmap](../roadmap.md) and [verification strategy](../verification.md).
-The owner must explicitly accept F0 after checking the final revision and CI. The PR must not
-be merged without that acceptance. See separate [future priorities](f0-future-priorities.md).
+The owner explicitly accepted the F0 phase and authorized merge after final verification.
+F1 implementation is not authorized until the detailed plan is approved. See separate [future priorities](f0-future-priorities.md).

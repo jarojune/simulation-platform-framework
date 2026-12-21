@@ -5,7 +5,7 @@ Read [README](README.md), [foundation specification](docs/foundation.md), [roadm
 substantial work. Proposals require the owner's acceptance; do not change decision status yourself.
 
 - Keep physics in the independent Simulation Engine Repository; no alternative solver here.
-- Follow the current approved phase; raise scope changes for review. F0 final acceptance is pending;
+- Follow the current approved phase; raise scope changes for review. F0 is accepted;
   do not begin F1 implementation until a detailed phase plan is approved.
 - Use native engines first; register gaps and propose upstream candidates before pursuing external
   production dependencies. Exceptions require explicit owner approval.

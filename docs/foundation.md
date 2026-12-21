@@ -1,6 +1,6 @@
 # Platform Foundation Architecture and Requirements Specification
 
-Status: **F0 decisions accepted; final phase acceptance pending** | Revision: 0.2 | 2026-12-21
+Status: **F0 formally accepted** | Revision: 0.3 | 2026-12-21
 
 Decision evidence: [F0 review findings](review/f0-findings.md).
 
@@ -186,8 +186,8 @@ scale budgets using the reference workflow, rather than claiming an unmeasured c
 
 ## 10. Governance, licensing and remaining decisions
 
-All ten F0 architecture decisions are accepted; the final F0 closeout and merge require explicit owner
-approval. See the [ADR register](adr/README.md), [review findings](review/f0-findings.md),
+All ten F0 architecture decisions and the final F0 phase have been explicitly accepted by the owner.
+See the [formal acceptance](https://github.com/jarojune/simulation-platform-framework/pull/1#issuecomment-7912906062). See the [ADR register](adr/README.md), [review findings](review/f0-findings.md),
 [roadmap](roadmap.md) and [verification strategy](verification.md). License the framework under MIT;
 choose application licenses separately and review dependencies and notices. Dataset and customer-model
 rights remain separate; package publication requires release acceptance. No engineering warranty or

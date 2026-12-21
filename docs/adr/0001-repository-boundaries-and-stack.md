@@ -1,6 +1,6 @@
 # ADR 0001 — Repository boundaries and technology direction
 
-**Status:** Accepted by owner in F0 review (2026-12-20–21); final phase acceptance pending.
+**Status:** Accepted by owner in F0 review (2026-12-20–21); F0 formally accepted 2026-12-21.
 
 Evidence: [F0 review findings](../review/f0-findings.md), Q1–Q3, Q9–Q10.
 
@@ -38,5 +38,4 @@ their own domain UX. The first applications are water and thermal designers.
 
 Three repositories have independent versioning and contract compatibility must be tested.
 TypeScript reduces adapter impedance without forcing applications onto a particular web framework.
-F0 establishes approved architecture decisions, not an implemented application. Final phase
-acceptance is separate.
+F0 establishes approved architecture decisions, not an implemented application. The owner separately accepted the F0 phase on 2026-12-21.
