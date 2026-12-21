@@ -1,10 +1,11 @@
 # Development roadmap
 
-Status: proposed. Phase boundaries are acceptance gates, not calendar commitments.
+Status: accepted in F0 review; final F0 phase acceptance pending. Phase boundaries are capability-based
+acceptance gates, not calendar commitments.
 
 | Phase | Deliverable | Exit gate |
 | --- | --- | --- |
-| F0 | Architecture and requirements, repository foundation, review workflow | Owner approves architecture and open decisions; foundation checks pass. |
+| F0 | Architecture and requirements, repository foundation, review workflow | All ten decisions consolidated; foundation checks pass; owner explicitly accepts F0. |
 | F1 | Shared model/run contracts, validation, registry and fixture adapter | Schemas versioned; units and stable IDs tested; invalid inputs rejected; layer checks pass. |
 | F2 | Execution, run store, provenance and actual engine integration | Reproducible bounded case on pinned released engine; failure/cancel handling and diagnostics tested; export/import replay. |
 | F3 | Water reference workflow: editor, run, tables/visualization and report; thermal reuse spike | End-to-end workflow proven; numerical mapping checked; model scope disclosed; reusable components demonstrated. |
@@ -30,4 +31,14 @@ Water reference scope: begin with supported fixed-boundary, steady-state network
 do not claim pump, tank, transient, water-quality or field calibration support until engine
 coverage and validation exist. Thermal reference scope to be agreed against a released engine.
 
-No calendar estimates, market claims, or readiness certifications are established by this plan.
+## Phase governance
+
+Before each phase: propose the detailed plan, required decisions and measurable acceptance criteria.
+Implement only approved scope. Run automated verification, conduct formal review and obtain explicit
+owner acceptance before declaring the phase complete. Track scope changes in issues/ADRs; preserve
+separate records of current implementation findings and future development priorities. Route engine
+capability gaps to the [candidate register](engine-candidates.md) and evaluate native candidates first.
+
+F1 detailed work and F2/F3 reference cases require separate approval. See
+[future development priorities](review/f0-future-priorities.md). No calendar estimates, market claims,
+or readiness certifications are established by this plan.

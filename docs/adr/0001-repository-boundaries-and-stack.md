@@ -1,6 +1,8 @@
 # ADR 0001 — Repository boundaries and technology direction
 
-**Status:** Proposed (2026-12-20)
+**Status:** Accepted by owner in F0 review (2026-12-20–21); final phase acceptance pending.
+
+Evidence: [F0 review findings](../review/f0-findings.md), Q1–Q3, Q9–Q10.
 
 ## Context
 
@@ -8,7 +10,7 @@ Independent upstream physics packages are pure TypeScript and publish verificati
 Specialist applications need shared model, execution and provenance services while retaining
 their own domain UX. The first applications are water and thermal designers.
 
-## Proposal
+## Decision
 
 1. Maintain the three repository roles in the [foundation specification](../foundation.md);
    do not replicate solvers or verification claims in the framework.
@@ -19,7 +21,9 @@ their own domain UX. The first applications are water and thermal designers.
    storage backend and AI provider selection to the relevant phase.
 4. Proceed through [F0–F5+ gates](../roadmap.md) and keep the first workflow bounded.
 5. Require author/owner review for architectural changes and PR evidence for tests.
-6. Keep licensing as an explicit separate owner decision.
+6. Adopt MIT for the framework; application licensing is independent (see Q10 in the review).
+7. Keep core independent of UI, persistence technology and AI; split modules only as justified.
+   Require typed interfaces, dependency tests and pinned dependencies with reproducible lockfile.
 
 ## Alternatives
 
@@ -34,4 +38,5 @@ their own domain UX. The first applications are water and thermal designers.
 
 Three repositories have independent versioning and contract compatibility must be tested.
 TypeScript reduces adapter impedance without forcing applications onto a particular web framework.
-F0 establishes proposed boundaries, not an implemented application or an approved stack.
+F0 establishes approved architecture decisions, not an implemented application. Final phase
+acceptance is separate.

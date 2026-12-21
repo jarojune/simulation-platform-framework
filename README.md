@@ -3,7 +3,7 @@
 Reusable application infrastructure for building engineering simulation products with independent,
 evidence-backed physics engines.
 
-**Status: F0 foundation proposal — awaiting owner review.** No production simulation runtime or
+**Status: F0 architecture decisions accepted; final phase acceptance and merge pending.** No production simulation runtime or
 verified engineering application is supplied by this repository yet.
 
 ## Start here
@@ -12,6 +12,9 @@ verified engineering application is supplied by this repository yet.
 - [Development roadmap and exit gates](docs/roadmap.md)
 - [Verification and validation strategy](docs/verification.md)
 - [Architecture decision register](docs/adr/README.md)
+- [F0 review findings and decision record](docs/review/f0-findings.md)
+- [Future development priorities](docs/review/f0-future-priorities.md)
+- [Engine capability-gap and candidate register](docs/engine-candidates.md)
 - [Contributor guide](CONTRIBUTING.md)
 - [Agent instructions](AGENTS.md)
 
@@ -30,4 +33,5 @@ verified engineering application is supplied by this repository yet.
 With Node.js 24 installed, run `node --test tests/foundation.test.mjs` from the repository root.
 This checks repository structure and local documentation links only; it is not a physics test.
 
-No license has been selected yet. Public visibility does not establish a reuse license.
+Licensed under the [MIT License](LICENSE). Application licensing is decided separately.
+Package publication requires a separate release acceptance gate.
