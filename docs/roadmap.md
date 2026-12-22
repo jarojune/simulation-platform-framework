@@ -1,6 +1,6 @@
 # Development roadmap
 
-Status: F0 accepted by owner on 2026-12-21; F1 plan approved; F1.0 through F1.3 accepted, F1.4 under review. Phase boundaries are capability-based
+Status: F0 accepted by owner on 2026-12-21; F1 plan approved; F1.0 through F1.4 accepted, F1.5 under review. Phase boundaries are capability-based
 acceptance gates, not calendar commitments.
 
 | Phase | Deliverable | Exit gate |
