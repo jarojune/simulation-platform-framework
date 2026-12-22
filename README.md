@@ -3,7 +3,7 @@
 Reusable application infrastructure for building engineering simulation products with independent,
 evidence-backed physics engines.
 
-**Status: F0 formally accepted 2026-12-21; F1 plan approved; F1.0 dependency and compatibility assessment underway.** No production simulation runtime or
+**Status: F0 formally accepted 2026-12-21; F1 plan approved; F1.0 accepted, F1.1 workspace underway.** No production simulation runtime or
 verified engineering application is supplied by this repository yet.
 
 ## Start here
@@ -30,10 +30,19 @@ verified engineering application is supplied by this repository yet.
   product experiences. Water Network Designer is the first reference application; Thermal System
   Designer is the second.
 
-## Foundation check
+## Workspace checks
 
-With Node.js 24 installed, run `node --test tests/foundation.test.mjs` from the repository root.
-This checks repository structure and local documentation links only; it is not a physics test.
+Use Node.js 24.24.0 and pnpm 10.28.0 per the [accepted assessment](docs/f1-0-assessment.md).
+From the repository root run the same commands as CI.
+
+```sh
+pnpm install --frozen-lockfile --ignore-scripts --strict-peer-dependencies
+pnpm verify
+```
+
+Verification covers formatting, lint, build, strict types, dependency boundaries, package imports
+and foundation documents (ARCH-01, AC-01 and AC-02). Run `pnpm build` before standalone tests.
+The [workspace](packages/README.md) contains no physics implementation.
 
 Licensed under the [MIT License](LICENSE). Application licensing is decided separately.
 Package publication requires a separate release acceptance gate.
