@@ -1,6 +1,8 @@
 # Private workspace
 
 F1.2 exposes [versioned contracts and immutable snapshots](../docs/f1-2-contracts.md) through two ESM entry points.
+F1.3 adds [validation and domain projection](../docs/f1-3-validation.md) to the core API.
+
 
 - `@platform/contracts` owns shared types and schema definitions. It can import only its own source.
 - `@platform/core` may consume the contracts package through its public entry point. Keep host APIs,

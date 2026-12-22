@@ -20,6 +20,9 @@ importers:
       '@platform/core':
         specifier: workspace:*
         version: link:packages/core
+      '@simengr/kernel':
+        specifier: 0.3.0
+        version: 0.3.0
       '@types/node':
         specifier: 24.19.5
         version: 24.19.5
@@ -113,6 +116,9 @@ packages:
 
   '@isaacs/nonrecursive-glob-match@1.1.9':
     resolution: {integrity: sha512-uXuV6TxU6czn7KUFnzIMwFCv4WJjOQWFViuBHIagewb5IVG4wvziEE6PIecZ68onEFrvfIRFoI1CqsQrKnC3tA==}
+
+  '@simengr/kernel@0.3.0':
+    resolution: {integrity: sha512-bgu/vUZQ/ronCtMyPzvRnJG/B7erEJxTcYSIQAIInpQNsF+Oxj6tbHvBMWy+c+t9Pt6NBbIRUBMDgZahsRIUPw==}
 
   '@types/estree@1.0.11':
     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
@@ -673,6 +679,8 @@ snapshots:
   '@humanwhocodes/retry@0.4.3': {}
 
   '@isaacs/nonrecursive-glob-match@1.1.9': {}
+
+  '@simengr/kernel@0.3.0': {}
 
   '@types/estree@1.0.11': {}
 
