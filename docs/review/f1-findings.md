@@ -1,15 +1,14 @@
 # F1 closeout review
 
-**Decision requested** — Accept the F1 headless framework within the [approved scope](../phase-f1-plan.md).
+**Accepted on 2026-12-22** — The owner accepted the F1 headless framework within the [approved scope](../phase-f1-plan.md).
 The owner [accepted F1.4](https://github.com/jarojune/simulation-platform-framework/pull/7#issuecomment-7952693894)
 on 2026-12-22. The [merged baseline](https://github.com/jarojune/simulation-platform-framework/commit/cf67ac603f30838d257191a393ddaec5a962e511)
 contains the implementation through F1.4. F1.5 adds conformance tests and review records.
-Formal F1 acceptance is pending. Review [future priorities](f1-future-priorities.md) separately.
+Review [future priorities](f1-future-priorities.md) separately.
 
 ## Findings against the F1 gate
 
-The nine technical criteria have supporting evidence within F1 scope. The final governance
-criterion requires the owner's explicit decision and passing checks for the reviewed commit.
+The nine technical criteria have supporting evidence within F1 scope. The owner accepted the phase after all 44 tests and CI passed.
 The table links each criterion to executable evidence. Read the result column as a statement
 about the tested paths only.
 
@@ -24,7 +23,7 @@ about the tested paths only.
 | AC-07 | RES-01, RUN-01 | [Mapping](../../tests/adapters.test.mjs), [workflow](../../tests/conformance.test.mjs) | Both fixture requests are deterministic. Reordered IDs, declaration checks, copied Float64 values, signed zero and stale outputs are exercised. |
 | AC-08 | VAL-02 | [Warnings](../../tests/validation.test.mjs), [failure paths](../../tests/conformance.test.mjs) | Explicit inputs and native warnings survive preparation. Both nonconverged fixtures preserve ledger data and withhold usable results. |
 | AC-09 | VAL-03, PROV-01, ENG-01 | [Negative evidence cases](../../tests/contracts.test.mjs), [scope propagation](../../tests/conformance.test.mjs) | Missing, incomplete and mismatched evidence is handled explicitly. Integration, numerical and both physical evidence scopes retain their qualifications through mapping. |
-| AC-10 | All F1 scope | [Traceability](../../tests/conformance.test.mjs), [documentation links](../../tests/foundation.test.mjs) | Review materials prepared. The automated check compares IDs and requirement assignments with the plan. Human acceptance remains open. |
+| AC-10 | All F1 scope | [Traceability](../../tests/conformance.test.mjs), [documentation links](../../tests/foundation.test.mjs) | Review materials prepared. The automated check compares IDs and requirement assignments with the plan. Owner acceptance recorded below. |
 
 ## Reproduction and limits
 
@@ -46,4 +45,4 @@ Automated traceability checks cannot determine the scientific quality of evidenc
 
 ## Owner decision
 
-Pending. Record the decision against the reviewed pull request before closing F1.
+[Formal acceptance](https://github.com/jarojune/simulation-platform-framework/pull/8#issuecomment-7964687247) on 2026-12-22 closes AC-10 for [reviewed commit 6129181](https://github.com/jarojune/simulation-platform-framework/actions/runs/51069946365). The owner authorized the merge and preparation of F2 for review.
