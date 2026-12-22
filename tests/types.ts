@@ -53,3 +53,21 @@ const invalid: Project = {
   revisionIds: [],
   studyIds: [],
 };
+import {
+  createPreparer,
+  type DomainBinding,
+  type UnitPort,
+} from "@platform/core";
+declare const binding: DomainBinding;
+declare const unitPort: UnitPort;
+const resultOfPreparation = createPreparer([binding], unitPort)(
+  revision,
+  descriptor,
+  { requestId: "q", seed: 1 },
+);
+if (resultOfPreparation.ok) {
+  const prepared: RunRequest = resultOfPreparation.request;
+} else {
+  // @ts-expect-error a refused preparation exposes diagnostics only
+  resultOfPreparation.request;
+}

@@ -3,7 +3,7 @@
 Reusable application infrastructure for building engineering simulation products with independent,
 evidence-backed physics engines.
 
-**Status: F0 formally accepted 2026-12-21; F1 plan approved; F1.0 and F1.1 accepted, F1.2 under review.** No production simulation runtime or
+**Status: F0 formally accepted 2026-12-21; F1 plan approved; F1.0 through F1.2 accepted, F1.3 under review.** No production simulation runtime or
 verified engineering application is supplied by this repository yet.
 
 ## Start here
