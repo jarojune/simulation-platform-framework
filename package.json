@@ -7,23 +7,24 @@
     "node": "24.x"
   },
   "scripts": {
-    "build": "tsc -b --force",
-    "typecheck": "tsc -p packages/contracts --noEmit && tsc -p packages/core --noEmit",
-    "lint": "eslint packages tests",
-    "format:check": "prettier --check package.json pnpm-workspace.yaml tsconfig*.json packages/*/*.json packages/*/src tests/workspace.test.mjs eslint.config.js .dependency-cruiser.cjs",
+    "build": "tsc -b --force && node scripts/validators.mjs",
+    "typecheck": "tsc -p packages/contracts --noEmit && tsc -p packages/core --noEmit && tsc -p tests",
+    "lint": "eslint packages tests scripts",
+    "format:check": "prettier --check package.json pnpm-workspace.yaml tsconfig*.json packages/*/*.json packages/*/src tests/workspace.test.mjs tests/contracts.test.mjs tests/types.ts tests/tsconfig.json scripts eslint.config.js .dependency-cruiser.cjs",
     "boundaries": "depcruise --config .dependency-cruiser.cjs packages/*/src",
     "test": "node --test tests/*.test.mjs",
     "verify": "pnpm format:check && pnpm lint && pnpm build && pnpm typecheck && pnpm boundaries && pnpm test"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@platform/contracts": "workspace:*",
+    "@platform/core": "workspace:*",
     "@types/node": "24.19.5",
+    "ajv": "8.20.0",
     "dependency-cruiser": "18.9.1",
     "eslint": "10.0.2",
     "prettier": "3.10.2",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.75.0",
-    "@platform/core": "workspace:*",
-    "@platform/contracts": "workspace:*"
+    "typescript-eslint": "8.75.0"
   }
 }

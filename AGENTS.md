@@ -6,7 +6,7 @@ substantial work. Proposals require the owner's acceptance; do not change decisi
 
 - Keep physics in the independent Simulation Engine Repository; no alternative solver here.
 - Follow the current approved phase; raise scope changes for review. F0 is accepted;
-  F1 plan is approved. F1.0 is accepted. Run `pnpm verify` for F1.1 changes.
+  F1 plan is approved. F1.0 and F1.1 are accepted. Run `pnpm verify` for F1 changes.
 - Use native engines first; register gaps and propose upstream candidates before pursuing external
   production dependencies. Exceptions require explicit owner approval.
 - Preserve exact engine version, contract, diagnostics, units and original run record.
