@@ -1,6 +1,6 @@
 # Private workspace
 
-F1.1 establishes two ESM entry points. Both intentionally export an empty module until later F1 steps.
+F1.2 exposes [versioned contracts and immutable snapshots](../docs/f1-2-contracts.md) through two ESM entry points.
 
 - `@platform/contracts` owns shared types and schema definitions. It can import only its own source.
 - `@platform/core` may consume the contracts package through its public entry point. Keep host APIs,

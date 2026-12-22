@@ -17,7 +17,7 @@ export default [
     },
   },
   {
-    files: ["tests/**/*.mjs"],
+    files: ["tests/**/*.mjs", "scripts/*.mjs"],
     languageOptions: { globals: { URL: "readonly", process: "readonly" } },
   },
 ];

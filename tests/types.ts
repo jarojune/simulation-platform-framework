@@ -1,0 +1,55 @@
+// Compile as a consumer against the public declarations, without package source imports.
+import type {
+  Project,
+  EngineDescriptor,
+  ModelRevision,
+  RunRecord,
+  Diagnostic,
+  RunRequest,
+  ResultEnvelope,
+  Study,
+} from "@platform/contracts";
+import { parseRecord, revisionLine } from "@platform/core";
+const input: unknown = {};
+const project: Project = parseRecord("Project", input);
+const descriptor: EngineDescriptor = parseRecord("EngineDescriptor", input);
+const record: RunRecord = parseRecord("RunRecord", input);
+const revision: ModelRevision = revisionLine(() => "r")({
+  projectId: project.projectId,
+  componentIds: [],
+  domainSchemaId: "demo",
+  domainSchemaVersion: 1,
+  payload: {},
+  editorMetadata: {},
+  assumptions: [],
+  units: {},
+});
+const request: RunRequest = record.request;
+const diagnostic: Diagnostic | undefined = record.diagnostics[0];
+const result: ResultEnvelope = parseRecord("ResultEnvelope", input);
+const study: Study = parseRecord("Study", input);
+const version: 1 = project.schemaVersion;
+const kind: "Project" = project.kind;
+const unit: string | undefined = revision.units["length"];
+const value: number | undefined = result.results[0]?.values[0];
+const blocked: boolean | undefined = diagnostic?.blocking;
+const scenario: string | undefined = study.scenarioIds[0];
+for (const ref of descriptor.evidence) {
+  if (ref.kind === "physical") {
+    const dataset: string = ref.dataset;
+  }
+}
+// @ts-expect-error caller cannot mutate requests
+request.parameters["x"] = 3;
+// @ts-expect-error revisions are deeply readonly
+revision.componentIds.push("new");
+// @ts-expect-error no unchecked extra properties
+project.unknown;
+// @ts-expect-error missing required project metadata
+const invalid: Project = {
+  kind: "Project",
+  schemaVersion: 1,
+  projectId: "p",
+  revisionIds: [],
+  studyIds: [],
+};
