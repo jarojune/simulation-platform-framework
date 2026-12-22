@@ -72,6 +72,12 @@ function unique(ids: readonly string[], path: string) {
     throw new ContractError("duplicate-id", path);
 }
 function invariants(record: Records[Kind]) {
+  if (
+    record.kind === "RunRecord" &&
+    record.status === "not-converged" &&
+    record.usability !== "unusable"
+  )
+    throw new ContractError("nonconverged-usability", "/usability");
   if ("evidence" in record) {
     const engine = record.kind === "RunRecord" ? record.request : record;
     for (const [i, e] of record.evidence.entries()) {

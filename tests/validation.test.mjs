@@ -1,3 +1,4 @@
+import { duration, graph } from "./fixtures/revisions.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createPreparer, converter } from "@platform/core";
@@ -23,32 +24,6 @@ function descriptor(b) {
 }
 const timer = descriptor(scalar),
   model = descriptor(network);
-const duration = {
-  kind: "ModelRevision",
-  schemaVersion: 1,
-  projectId: "p",
-  revisionId: "r",
-  domainSchemaId: scalar.domainSchemaId,
-  domainSchemaVersion: 1,
-  units: { duration: "ms" },
-  payload: { duration: 1250 },
-  assumptions: ["constant rate"],
-  componentIds: [],
-  editorMetadata: { secretLabel: "editor only" },
-};
-function graph() {
-  return {
-    ...duration,
-    domainSchemaId: network.domainSchemaId,
-    units: { length: "km" },
-    payload: {
-      nodes: [{ id: "a" }, { id: "b" }],
-      edges: [{ id: "ab", from: "a", to: "b", length: 1.25 }],
-    },
-    assumptions: ["fixed geometry"],
-    componentIds: ["a", "b", "ab"],
-  };
-}
 function refused(out, code) {
   assert.equal(out.ok, false);
   assert.equal("request" in out, false);

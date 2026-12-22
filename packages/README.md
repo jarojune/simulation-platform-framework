@@ -2,6 +2,7 @@
 
 F1.2 exposes [versioned contracts and immutable snapshots](../docs/f1-2-contracts.md) through two ESM entry points.
 F1.3 adds [validation and domain projection](../docs/f1-3-validation.md) to the core API.
+F1.4 adds the [registry and fixture adapters](../docs/f1-4-adapters.md).
 
 
 - `@platform/contracts` owns shared types and schema definitions. It can import only its own source.

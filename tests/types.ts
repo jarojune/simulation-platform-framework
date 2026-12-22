@@ -71,3 +71,25 @@ if (resultOfPreparation.ok) {
   // @ts-expect-error a refused preparation exposes diagnostics only
   resultOfPreparation.request;
 }
+import {
+  createRegistry,
+  createFixtureAdapter,
+  type FixtureAdapterSpec,
+  type FixtureReport,
+} from "@platform/core";
+declare const spec: FixtureAdapterSpec;
+const adapter = createFixtureAdapter(
+  createRegistry([descriptor]),
+  spec,
+  unitPort,
+);
+const job = adapter.prepare(revision, { requestId: "q", seed: 0 });
+if (job.ok) {
+  const idx: number = job.nativeIndex("length", "a");
+  const report: FixtureReport = job.executeFixture();
+  // @ts-expect-error a fixture can return a record without an envelope
+  const envelope: ResultEnvelope = report.envelope;
+} else {
+  // @ts-expect-error a refused job cannot be executed
+  job.executeFixture();
+}
