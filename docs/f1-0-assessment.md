@@ -1,6 +1,6 @@
 # F1.0 — Dependency and compatibility assessment
 
-**Status:** Initial assessment for owner review; no dependency adopted; F1.1 blocked pending sign-off.
+**Status** — Owner accepted the F1.0 assessment on 2026-12-21.
 **Date:** 2026-12-21 | **Plan:** [F1 revision 0.3](phase-f1-plan.md)
 
 ## 1. Upstream baseline
@@ -36,9 +36,9 @@ The installed kernel, runtime and thermal-network packages contain ESM JavaScrip
 
 Recommend preliminary F2 comparator thermal-network 0.1.2 with runtime 0.1.0 and kernel 0.3.0, subject to release/evidence recheck and explicit F2 execution assessment. No real engine runs performed in this assessment. No external simulation sources proposed: native-engine-first remains binding.
 
-## 2. Proposed exact tool selection (not adopted)
+## 2. Accepted tool selection for F1
 
-| Tool | Candidate pin | License | Purpose |
+| Tool | Accepted pin | License | Purpose |
 | --- | --- | --- | --- |
 | Node | 24.24.0 | MIT (with bundled notices) | Node 24 baseline, native test runner |
 | pnpm | 10.28.0 | MIT | Workspace, upstream-aligned lockfile |
@@ -50,11 +50,11 @@ Recommend preliminary F2 comparator thermal-network 0.1.2 with runtime 0.1.0 and
 | dependency-cruiser | 18.9.1 | MIT | import boundary checks |
 | @types/node | 24.19.5 | MIT | tooling/tests only |
 | Ajv | 8.20.0 | MIT | JSON Schema 2020-12 validation |
-| @simengr/kernel | 0.3.0 | MIT | public unit helpers; proposed test/integration-side use through typed conversion port |
+| @simengr/kernel | 0.3.0 | MIT | public unit helpers; test/integration-side use through typed conversion port |
 
 All package pins were checked against the registry. Candidate typescript-eslint peers admit ESLint 10 and TS 6.0 (<6.1). Prefer Node built-in test runner on compiled JS; Vitest 5.1.2 available but not proposed for F1 unless needed. No production runtime or solver dependency in F1. Keep the core unit-conversion boundary portable; demonstrate upstream conversions via fixture-side adapter rather than embedding a duplicate unit system. A direct portable kernel dependency, if later necessary, requires review of the dependency boundary. 
 
-**Schema choice:** propose Ajv 2020 for platform-managed schemas, strict mode and no coercion, defaults or additional-property removal; compile only trusted registered local schemas, no remote resolver or external schema fetch. Do not replace future engine-owned validation. Compile errors or unsupported keywords are not validation success. Bound untrusted data separately. Ajv dynamic compilation raises browser CSP considerations: assess browser compatibility and whether standalone precompiled platform validators are appropriate before production adoption. See [Ajv options](https://ajv.js.org/options.html) and [standalone validation](https://ajv.js.org/standalone.html).
+**Schema choice:** use Ajv 2020 for platform-managed schemas, strict mode and no coercion, defaults or additional-property removal; compile only trusted registered local schemas, no remote resolver or external schema fetch. Do not replace future engine-owned validation. Compile errors or unsupported keywords are not validation success. Bound untrusted data separately. Ajv dynamic compilation raises browser CSP considerations: assess browser compatibility and whether standalone precompiled platform validators are appropriate before production adoption. See [Ajv options](https://ajv.js.org/options.html) and [standalone validation](https://ajv.js.org/standalone.html).
 
 ## 3. Disposable compatibility checks
 
@@ -72,11 +72,18 @@ Isolated scratch test only: no production files or lockfiles added to the framew
 
 Not run: browser/CSP smoke, complete TS build/lint/import-rule integration, independent engine verification, full transitive license/security screening. These limitations must remain visible. No physics validation claim. The approved F1 plan does not authorize premature implementation.
 
-## 4. Next actions and governance
+## 4. Decision record and follow-up
 
-1. Complete browser/CSP and tool integration probes and transitive dependency screening; revise candidate choices if necessary and record evidence.
-2. Owner review/sign-off of tool versions, schema strategy and unit-port choice; record disposition in F1.0 decision record before adopting pins.
-3. After acceptance only: F1.1 workspace, strict compiler/declarations, dependency-boundary rules, frozen lockfile and pnpm verify; the accepted plan governs subsequent steps.
-4. Maintain separate fixture declared capability, platform verification, numerical verification and scoped physical validation status. Register genuine engine gaps upstream; no local solver workaround.
+On 2026-12-21 the owner accepted the [assessment as reviewed](https://github.com/jarojune/simulation-platform-framework/blob/4b615eca484f2ce42e6c5de7c155cc1a4b42777f/docs/f1-0-assessment.md).
 
-**Gate:** F1.0 commenced, initial assessment documented; not formally complete. No F1.1 work until owner acceptance of final evidence/choices.
+> I accept F1.0 assessment
+
+This records sign-off on the tool versions, schema strategy and typed unit conversion port in section 2. The framework has yet to adopt the pins. The F2 engine selection remains provisional.
+
+### Outstanding verification
+
+- Test browser compatibility under a restrictive Content Security Policy and document how validators are compiled.
+- Exercise the integrated TypeScript build, lint and import rules.
+- Screen transitive dependencies for license and security issues.
+
+Acceptance leaves these checks open. Record their results separately and flag any changes needed to the accepted choices. F1.1 is the next planned step under the [approved plan](phase-f1-plan.md).
