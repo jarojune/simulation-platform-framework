@@ -3,7 +3,7 @@
 Reusable application infrastructure for building engineering simulation products with independent,
 evidence-backed physics engines.
 
-**Status: F0 formally accepted 2026-12-21; F1 plan approved; F1.0 through F1.3 accepted, F1.4 under review.** No production simulation runtime or
+**Status: F0 formally accepted 2026-12-21; F1 formally accepted 2026-12-22.** No production simulation runtime or
 verified engineering application is supplied by this repository yet.
 
 ## Start here
@@ -12,10 +12,12 @@ verified engineering application is supplied by this repository yet.
 - [Development roadmap and exit gates](docs/roadmap.md)
 - [F1 implementation plan](docs/phase-f1-plan.md)
 - [F1 review decision record](docs/review/f1-plan-decisions.md)
+- [F1 conformance findings and traceability](docs/review/f1-findings.md)
+- [F1 future development priorities](docs/review/f1-future-priorities.md)
 - [Verification and validation strategy](docs/verification.md)
 - [Architecture decision register](docs/adr/README.md)
 - [F0 review findings and decision record](docs/review/f0-findings.md)
-- [Future development priorities](docs/review/f0-future-priorities.md)
+- [F0 future development priorities](docs/review/f0-future-priorities.md)
 - [Engine capability-gap and candidate register](docs/engine-candidates.md)
 - [Contributor guide](CONTRIBUTING.md)
 - [Agent instructions](AGENTS.md)
@@ -41,7 +43,7 @@ pnpm verify
 ```
 
 Verification covers formatting, lint, build, strict types, dependency boundaries, package imports
-and foundation documents (ARCH-01, AC-01 and AC-02). Run `pnpm build` before standalone tests.
+and foundation documents, including the F1 conformance suite. Run `pnpm build` before standalone tests.
 The [workspace](packages/README.md) contains no physics implementation.
 
 Licensed under the [MIT License](LICENSE). Application licensing is decided separately.
