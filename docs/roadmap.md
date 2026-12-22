@@ -17,7 +17,11 @@ unfinished dependencies; mock-based acceptance cannot substitute for actual engi
 If the pipe-network engine is not released when needed, demonstrate F2 against a suitable
 released engine and defer the water workflow's real-engine acceptance.
 
-## Proposed first work items (after F0 approval)
+## F2 planning
+
+The [proposed implementation plan](phase-f2-plan.md) and [decision register](review/f2-plan-decisions.md) are under review. The bounded case needs separate approval before implementation.
+
+## Original sequence after F0
 
 1. Pin upstream contract and identify released package/version candidates.
 2. Specify model revisions, engine capability records, run requests, outcomes and diagnostics.
