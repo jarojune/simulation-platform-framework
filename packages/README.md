@@ -1,7 +1,12 @@
-# Package workspace (planned)
+# Private workspace
 
-Start in F1 with a versioned contracts module and engine-adapter boundary. Additional logical
-modules and dependency rules are specified in the [foundation](../docs/foundation.md).
-No executable packages are created in F0. Start implementation only after F0 acceptance and approval
-of the detailed F1 plan. Avoid prematurely
-creating empty packages for every logical module.
+F1.1 establishes two ESM entry points. Both intentionally export an empty module until later F1 steps.
+
+- `@platform/contracts` owns shared types and schema definitions. It can import only its own source.
+- `@platform/core` may consume the contracts package through its public entry point. Keep host APIs,
+  tooling and fixture adapters outside both packages.
+
+Run [workspace checks](../README.md#workspace-checks) from the root. TypeScript project references
+build contracts before core. The compiler excludes ambient Node and DOM types. Dependency checks
+also cover type-only imports and reject cycles. Generated files belong under each package's dist/.
+See the [foundation](../docs/foundation.md) for the longer-term module plan.

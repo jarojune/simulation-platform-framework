@@ -12,5 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
-      - run: node --test tests/foundation.test.mjs
+          node-version: '24.24.0'
+      - run: npm install --global pnpm@10.28.0
+      - run: pnpm install --frozen-lockfile --ignore-scripts --strict-peer-dependencies
+      - run: pnpm verify

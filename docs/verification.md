@@ -59,3 +59,26 @@ adapter integration with pinned released versions; F3 adds browser workflow chec
 record commands, results, omitted checks and why. Establish traceable criteria before implementation;
 require applicable automated verification to pass before merge. Introduce performance/security and AI
 checks as capabilities arise. A passing smoke check is not a release gate for simulation behavior.
+
+## F1.1 workspace evidence (ARCH-01, AC-01 and AC-02)
+
+Use the [root commands](../README.md#workspace-checks) in a clean checkout. The workspace test
+builds a temporary invalid dependency graph and checks for reverse imports, source access across
+packages, Node imports and cycles. The public entry test also checks rejection of a deep import.
+
+### F1.0 follow-up checks on 2026-12-21
+
+- A disposable Chromium 158.0.8127.0 smoke test loaded a bundled standalone Ajv 8.20.0
+  validator under `default-src 'none'; script-src 'self'`. It accepted a numeric value,
+  rejected a numeric string without coercion and rejected an extra property. A dynamic
+  Function control was blocked. Coverage is limited to one browser and one synthetic schema.
+- `pnpm licenses list --json` reported MIT, Apache-2.0, ISC, BSD-2-Clause, BSD-3-Clause
+  and BlueOak-1.0.0 in the installed toolchain. This metadata screen does not establish
+  distribution compliance for future packages.
+- The initial `pnpm audit` flagged two moderate advisories on ESLint's minimatch 10.2.6
+  ([GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249) and
+  [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4)).
+  A scoped override selects 11.0.21 for ESLint 10.0.2. This crosses a major version
+  boundary. Retest lint and review the override when changing ESLint.
+  The repeat audit reported zero advisories for the workspace lockfile.
+  Run a fresh audit when adding runtime dependencies.
