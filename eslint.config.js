@@ -12,12 +12,18 @@ export default [
     rules: {
       "no-restricted-imports": [
         "error",
-        { patterns: ["@platform/*/*", "@platform/core", "node:*"] },
+        { patterns: ["@platform/*/*", "@simengr/*/*", "node:*"] },
       ],
     },
   },
   {
     files: ["tests/**/*.mjs", "scripts/*.mjs"],
-    languageOptions: { globals: { URL: "readonly", process: "readonly" } },
+    languageOptions: {
+      globals: {
+        structuredClone: "readonly",
+        URL: "readonly",
+        process: "readonly",
+      },
+    },
   },
 ];

@@ -20,9 +20,18 @@ importers:
       '@platform/core':
         specifier: workspace:*
         version: link:packages/core
+      '@platform/native':
+        specifier: workspace:*
+        version: link:packages/native
       '@simengr/kernel':
-        specifier: 0.3.0
-        version: 0.3.0
+        specifier: 0.4.1
+        version: 0.4.1
+      '@simengr/runtime':
+        specifier: 0.2.1
+        version: 0.2.1(@simengr/kernel@0.4.1)
+      '@simengr/thermal-network':
+        specifier: 0.2.1
+        version: 0.2.1(@simengr/kernel@0.4.1)
       '@types/node':
         specifier: 24.19.5
         version: 24.19.5
@@ -52,6 +61,24 @@ importers:
       '@platform/contracts':
         specifier: workspace:*
         version: link:../contracts
+
+  packages/native:
+    dependencies:
+      '@platform/contracts':
+        specifier: workspace:*
+        version: link:../contracts
+      '@platform/core':
+        specifier: workspace:*
+        version: link:../core
+      '@simengr/kernel':
+        specifier: 0.4.1
+        version: 0.4.1
+      '@simengr/runtime':
+        specifier: 0.2.1
+        version: 0.2.1(@simengr/kernel@0.4.1)
+      '@simengr/thermal-network':
+        specifier: 0.2.1
+        version: 0.2.1(@simengr/kernel@0.4.1)
 
 packages:
 
@@ -117,8 +144,18 @@ packages:
   '@isaacs/nonrecursive-glob-match@1.1.9':
     resolution: {integrity: sha512-uXuV6TxU6czn7KUFnzIMwFCv4WJjOQWFViuBHIagewb5IVG4wvziEE6PIecZ68onEFrvfIRFoI1CqsQrKnC3tA==}
 
-  '@simengr/kernel@0.3.0':
-    resolution: {integrity: sha512-bgu/vUZQ/ronCtMyPzvRnJG/B7erEJxTcYSIQAIInpQNsF+Oxj6tbHvBMWy+c+t9Pt6NBbIRUBMDgZahsRIUPw==}
+  '@simengr/kernel@0.4.1':
+    resolution: {integrity: sha512-8ySNnMj0hYcwTA1FWDA5iIZGjjTwqQo/hXPuv+6eiUZTSqze/qKFQ2URv/CD74peX6Z1cRT1SZUhTsUt6Nh+7w==}
+
+  '@simengr/runtime@0.2.1':
+    resolution: {integrity: sha512-ZjJ6vY2YJ5U7Oh0D8Ke5dqpSky3pZ5dfgYMR9nY+r32A19/lHpdnrSsbvoDzza3/z7D+agZTCI5cuHsojBRH0Q==}
+    peerDependencies:
+      '@simengr/kernel': '>=0.4.0 <1.0.0'
+
+  '@simengr/thermal-network@0.2.1':
+    resolution: {integrity: sha512-yUrjfSbFG7ZX/RIEqmC8s7vCJ1fyIKT4FwxZbUWdQq0tj5GSzzwOfxAxwgf9IATHo0RERwtYto+JN+XCAHzaMw==}
+    peerDependencies:
+      '@simengr/kernel': '>=0.4.0 <1.0.0'
 
   '@types/estree@1.0.11':
     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
@@ -680,7 +717,15 @@ snapshots:
 
   '@isaacs/nonrecursive-glob-match@1.1.9': {}
 
-  '@simengr/kernel@0.3.0': {}
+  '@simengr/kernel@0.4.1': {}
+
+  '@simengr/runtime@0.2.1(@simengr/kernel@0.4.1)':
+    dependencies:
+      '@simengr/kernel': 0.4.1
+
+  '@simengr/thermal-network@0.2.1(@simengr/kernel@0.4.1)':
+    dependencies:
+      '@simengr/kernel': 0.4.1
 
   '@types/estree@1.0.11': {}
 

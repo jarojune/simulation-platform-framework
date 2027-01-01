@@ -1,14 +1,9 @@
 import type { Kind, Records, ModelRevision, Json } from "@platform/contracts";
 import * as validators from "./validators.js";
 
-export class ContractError extends Error {
-  constructor(
-    readonly code: string,
-    readonly pointer: string,
-  ) {
-    super(code + " at " + (pointer || "<root>"));
-  }
-}
+import { ContractError } from "./error.js";
+export { ContractError } from "./error.js";
+import { checkExecution } from "./execution-checks.js";
 
 // Inspect own data properties before validation. Never stringify native payloads.
 function snapshot(input: unknown): Json {
@@ -72,6 +67,15 @@ function unique(ids: readonly string[], path: string) {
     throw new ContractError("duplicate-id", path);
 }
 function invariants(record: Records[Kind]) {
+  if (
+    record.kind === "ExecutionIntent" ||
+    record.kind === "ArtifactDescriptor" ||
+    record.kind === "JobEvent" ||
+    record.kind === "RunBundle"
+  ) {
+    checkExecution(record, invariants);
+    return;
+  }
   if (
     record.kind === "RunRecord" &&
     record.status === "not-converged" &&

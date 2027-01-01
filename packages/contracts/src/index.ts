@@ -144,7 +144,7 @@ const diagnostic = record(
   },
 );
 const series = { key: text, quantity: text, unit: text, values: list(number) };
-export const schemas = {
+const baseSchemas = {
   Project: record("Project", {
     projectId: text,
     metadata: bag,
@@ -221,6 +221,98 @@ export const schemas = {
     requestIds: idList,
   }),
 } as const;
+// F2 adds envelopes around the unchanged F1 wire records.
+const count = {
+  type: "integer",
+  minimum: 0,
+  maximum: Number.MAX_SAFE_INTEGER,
+} as const;
+const positive = { ...count, minimum: 1 } as const;
+const digest = { type: "string", pattern: "^[a-f0-9]{64}$" } as const;
+const execution = record(
+  "ExecutionIntent",
+  {
+    attemptId: text,
+    request: { $ref: request.$id },
+    runtimeVersion: engine.engineVersion,
+    kernelVersion: engine.engineVersion,
+    adapterBuild: text,
+    manifestDigest: digest,
+    policy: choice("fixed-ticks"),
+    nativeContract: choice("2"),
+    limits: object({
+      steps: positive,
+      chunkSteps: positive,
+      checkpointEvery: positive,
+      timeoutMs: positive,
+      cancelGraceMs: positive,
+      maxBundleBytes: positive,
+    }),
+  },
+  { parentAttemptId: text },
+);
+const job = record(
+  "JobEvent",
+  {
+    attemptId: text,
+    sequence: count,
+    state: choice("queued", "running", "completed", "cancelled", "failed"),
+    steps: count,
+    simulatedSeconds: { type: "number", minimum: 0 },
+    elapsedMs: { type: "number", minimum: 0 },
+    diagnostics: list({ $ref: diagnostic.$id }),
+  },
+  {
+    reason: choice(
+      "cancelled",
+      "timeout",
+      "interrupted",
+      "worker-error",
+      "invalid-output",
+      "not-converged",
+      "storage-error",
+    ),
+  },
+);
+const artifact = record(
+  "ArtifactDescriptor",
+  {
+    artifactId: text,
+    attemptId: text,
+    role: choice(
+      "native-record",
+      "results",
+      "diagnostics",
+      "evidence",
+      "trace",
+    ),
+    mediaType: text,
+    byteLength: count,
+    sha256: digest,
+  },
+  { nativeFormat: choice("simengr-run/1") },
+);
+const bundle = record(
+  "RunBundle",
+  {
+    intent: { $ref: execution.$id },
+    revision: { $ref: baseSchemas.ModelRevision.$id },
+    descriptor: { $ref: baseSchemas.EngineDescriptor.$id },
+    record: { $ref: baseSchemas.RunRecord.$id },
+    approvalRef: text,
+    events: { ...list({ $ref: job.$id }), minItems: 1 },
+    artifacts: list({ $ref: artifact.$id }),
+    retiredIds: idList,
+  },
+  { result: { $ref: baseSchemas.ResultEnvelope.$id } },
+);
+export const schemas = {
+  ...baseSchemas,
+  ExecutionIntent: execution,
+  JobEvent: job,
+  ArtifactDescriptor: artifact,
+  RunBundle: bundle,
+} as const;
 export type Kind = keyof typeof schemas;
 export type Project = Wire<typeof schemas.Project>;
 export type ModelRevision = Wire<typeof schemas.ModelRevision>;
@@ -236,7 +328,30 @@ export type RunRecord = Omit<
   readonly diagnostics: readonly Diagnostic[];
 };
 export type Study = Wire<typeof schemas.Study>;
+export type ExecutionIntent = Omit<Wire<typeof execution>, "request"> & {
+  readonly request: RunRequest;
+};
+export type JobEvent = Omit<Wire<typeof job>, "diagnostics"> & {
+  readonly diagnostics: readonly Diagnostic[];
+};
+export type ArtifactDescriptor = Wire<typeof artifact>;
+export type RunBundle = Pick<
+  Wire<typeof bundle>,
+  "kind" | "schemaVersion" | "approvalRef" | "retiredIds"
+> & {
+  readonly intent: ExecutionIntent;
+  readonly revision: ModelRevision;
+  readonly descriptor: EngineDescriptor;
+  readonly record: RunRecord;
+  readonly events: readonly JobEvent[];
+  readonly artifacts: readonly ArtifactDescriptor[];
+  readonly result?: ResultEnvelope;
+};
 export type Records = {
+  ExecutionIntent: ExecutionIntent;
+  JobEvent: JobEvent;
+  ArtifactDescriptor: ArtifactDescriptor;
+  RunBundle: RunBundle;
   Project: Project;
   ModelRevision: ModelRevision;
   EngineDescriptor: EngineDescriptor;

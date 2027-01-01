@@ -15,7 +15,7 @@ test("ARCH-01 built workspace entries load through public exports", async () => 
 test("ARCH-01 enforce direction, portability and cycle rules", () => {
   const cwd = mkdtempSync(resolve(".boundary-"));
   try {
-    for (const name of ["contracts", "core"])
+    for (const name of ["contracts", "core", "native", "browser"])
       mkdirSync(join(cwd, "packages", name, "src"), { recursive: true });
     const put = (file, source) =>
       writeFileSync(join(cwd, "packages", file), source);
@@ -23,6 +23,15 @@ test("ARCH-01 enforce direction, portability and cycle rules", () => {
     put(
       "core/src/index.ts",
       'import "node:fs"; import "../../contracts/src/index.ts";',
+    );
+    put("native/src/index.ts", 'import "../../browser/src/index.ts";');
+    put(
+      "browser/src/index.ts",
+      'import "../../native/src/index.ts"; import "node:fs";',
+    );
+    put(
+      "core/src/host.ts",
+      'import "../../native/src/index.ts"; import "../../browser/src/index.ts";',
     );
     const result = spawnSync(
       "depcruise",
@@ -50,6 +59,22 @@ test("ARCH-01 enforce direction, portability and cycle rules", () => {
       ),
       result.stdout,
     );
+    for (const target of ["native", "browser"])
+      assert.ok(
+        violations.some(
+          (v) =>
+            v.rule.name === "portable-core" && v.to.includes(target + "/src"),
+        ),
+      );
+    for (const name of [
+      "native-isolation",
+      "browser-isolation",
+      "native-worker-only",
+    ])
+      assert.ok(
+        violations.some((v) => v.rule.name === name),
+        result.stdout,
+      );
     const names = violations.map((v) => v.rule.name);
     for (const name of ["contracts-isolated", "portable-core", "no-cycles"])
       assert.ok(names.includes(name), result.stdout);
