@@ -93,3 +93,21 @@ if (job.ok) {
   // @ts-expect-error a refused job cannot be executed
   job.executeFixture();
 }
+import type { RunStore, ApprovalPort, ExecutionPort } from "@platform/core";
+declare const store: RunStore;
+declare const approvals: ApprovalPort;
+declare const executor: ExecutionPort;
+const intent = parseRecord("ExecutionIntent", input);
+const bundle = parseRecord("RunBundle", input);
+const approval = await approvals.authorize(intent);
+if (approval) {
+  await store.create(approval.intent, approval.approvalRef);
+  await executor.start(approval, (event) => store.append(event));
+}
+await executor.start(
+  // @ts-expect-error an imported approval reference cannot authorize execution
+  { intent: bundle.intent, approvalRef: bundle.approvalRef },
+  async () => {},
+);
+// @ts-expect-error frozen intent
+intent.limits.steps = 1;

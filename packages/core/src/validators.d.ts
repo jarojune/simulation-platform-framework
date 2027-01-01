@@ -11,3 +11,7 @@ export const Project: Validator,
   ResultEnvelope: Validator,
   RunRecord: Validator,
   Study: Validator;
+export const ExecutionIntent: Validator,
+  JobEvent: Validator,
+  ArtifactDescriptor: Validator,
+  RunBundle: Validator;
