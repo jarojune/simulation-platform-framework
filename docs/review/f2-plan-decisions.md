@@ -59,3 +59,9 @@ including single-use approvals, ordered progress, cancellation, timeout and fail
 handling. All 63 Node tests and five Chromium scenarios passed.
 [GitHub Actions](https://github.com/jarojune/simulation-platform-framework/actions/runs/53151505235) passed
 on the reviewed commit. Durable storage and restart recovery remain in F2.4.
+
+## F2.4 commencement · 2027-01-01
+
+The owner directed “commence F2.4” after PR #13 merged. The
+[storage and portable bundle implementation](../f2-4-storage.md) is under review.
+F2.4 acceptance and the broader F2 decisions remain open.

@@ -34,7 +34,16 @@ export interface ArtifactSource {
   read(artifactId: string): Promise<Uint8Array>;
 }
 export interface RunStore {
-  create(intent: ExecutionIntent, approvalRef: string): Promise<void>;
+  create(
+    intent: ExecutionIntent,
+    approvalRef: string,
+    context: {
+      intent: ExecutionIntent;
+      revision: RunBundle["revision"];
+      descriptor: RunBundle["descriptor"];
+      diagnostics: JobEvent["diagnostics"];
+    },
+  ): Promise<void>;
   append(event: JobEvent): Promise<void>;
   finalize(bundle: RunBundle, bytes: ArtifactSource): Promise<void>;
   read(attemptId: string): Promise<RunBundle | undefined>;

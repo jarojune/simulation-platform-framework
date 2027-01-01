@@ -15,7 +15,7 @@
     "conformance": "pnpm build && node --test tests/conformance.test.mjs",
     "test": "node --test tests/*.test.mjs",
     "verify": "pnpm format:check && pnpm lint && pnpm build && pnpm typecheck && pnpm boundaries && pnpm test && pnpm browser",
-    "browser": "node --test --test-timeout=90000 tests/integration/browser.mjs"
+    "browser": "node --test --test-timeout=90000 tests/integration/browser.mjs tests/integration/storage.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
