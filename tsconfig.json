@@ -9,6 +9,9 @@
     },
     {
       "path": "packages/native"
+    },
+    {
+      "path": "packages/browser"
     }
   ]
 }

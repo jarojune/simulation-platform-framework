@@ -5,6 +5,7 @@ F1.3 adds [validation and domain projection](../docs/f1-3-validation.md) to the 
 F1.4 adds the [registry and fixture adapters](../docs/f1-4-adapters.md).
 F2.1 adds [execution contracts and host interfaces](../docs/f2-1-contracts.md).
 F2.2 adds the private [thermal pair adapter](../docs/f2-2-thermal.md) in `@platform/native`.
+F2.3 adds [the browser executor](../docs/f2-3-worker.md) in `@platform/browser`. Only its worker entry imports the native adapter.
 
 
 - `@platform/contracts` owns shared types and schema definitions. It can import only its own source.

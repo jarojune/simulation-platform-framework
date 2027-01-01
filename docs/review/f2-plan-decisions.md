@@ -42,3 +42,20 @@ Acceptance covers the Thermal Network T1 integration and its pinned versions as
 driver at ten frames and native replay matched all eleven checkpoints. This establishes
 same-host integration agreement only. Physical validation remains unestablished.
 The broader F2 plan decisions and phase closeout remain separate.
+
+## F2.3 commencement · 2027-01-01
+
+The owner directed “Commence F2.3” following the merge of PR #12. The
+[worker implementation](../f2-3-worker.md) exercises the proposed browser tools
+and limits on the review branch.
+
+## F2.3 acceptance · 2027-01-01
+
+The owner stated “I accept F2.3” for [PR #13](https://github.com/jarojune/simulation-platform-framework/pull/13)
+at commit `ab29275976980ef579f9233ae5df5e8a3bf07d77`. No additional notes were supplied.
+
+Acceptance covers the [T1 worker lifecycle and resource controls](../f2-3-worker.md),
+including single-use approvals, ordered progress, cancellation, timeout and failure
+handling. All 63 Node tests and five Chromium scenarios passed.
+[GitHub Actions](https://github.com/jarojune/simulation-platform-framework/actions/runs/53151505235) passed
+on the reviewed commit. Durable storage and restart recovery remain in F2.4.
