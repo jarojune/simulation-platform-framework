@@ -63,5 +63,16 @@ on the reviewed commit. Durable storage and restart recovery remain in F2.4.
 ## F2.4 commencement · 2027-01-01
 
 The owner directed “commence F2.4” after PR #13 merged. The
-[storage and portable bundle implementation](../f2-4-storage.md) is under review.
-F2.4 acceptance and the broader F2 decisions remain open.
+[storage and portable bundle implementation](../f2-4-storage.md) entered review.
+
+## F2.4 acceptance · 2027-01-01
+
+The owner stated “I accept F2.4” for [PR #14](https://github.com/jarojune/simulation-platform-framework/pull/14)
+at commit `990db6e24255d2c5e9d19b626b44cd38715bb1d6`. No additional notes were supplied.
+
+Acceptance covers [IndexedDB storage, interruption recovery and portable bundle exchange](../f2-4-storage.md)
+for Thermal Network T1 in Chromium. All 63 Node tests, five worker scenarios and
+eight storage scenarios passed. [GitHub Actions](https://github.com/jarojune/simulation-platform-framework/actions/runs/53190413830)
+passed on the reviewed commit. The quota test used an injected error. Transaction
+rollback used real IndexedDB. Native replay after import remains in F2.5.
+The broader F2 decisions and phase closeout remain separate.

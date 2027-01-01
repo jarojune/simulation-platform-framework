@@ -1,5 +1,6 @@
 # F2.4 · Persistent attempts and portable bundles
 
+The owner [accepted F2.4](review/f2-plan-decisions.md) on 2027-01-01.
 This increment exercises F2-AC06, F2-AC07 and evidence preservation in F2-AC09
 for the accepted Thermal Network T1 workflow. It targets secure Chromium contexts
 with IndexedDB, Web Locks and Web Crypto. The database schema and portable format
