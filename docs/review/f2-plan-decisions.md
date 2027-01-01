@@ -29,5 +29,16 @@ and interface step. See [F2.1 scope](../f2-1-contracts.md). The workspace keeps
 its existing pins pending adoption of the F2 candidate versions.
 
 On 2027-01-01 the owner directed “commence F2.2”. The [T1 implementation](../f2-2-thermal.md)
-uses the proposed F2.0 package versions on the review branch. Individual decisions
-and formal case acceptance remain open.
+uses the proposed F2.0 package versions on the review branch.
+
+
+## F2.2 acceptance · 2027-01-01
+
+The owner stated “I accept F2.2” for [PR #12](https://github.com/jarojune/simulation-platform-framework/pull/12)
+at commit `7c5b5a69979ab44010267f150b06c6df43d2c2d3`. No additional notes were supplied.
+
+Acceptance covers the Thermal Network T1 integration and its pinned versions as
+[reviewed](../f2-2-thermal.md). All 57 tests passed. The adapter matched the direct
+driver at ten frames and native replay matched all eleven checkpoints. This establishes
+same-host integration agreement only. Physical validation remains unestablished.
+The broader F2 plan decisions and phase closeout remain separate.
