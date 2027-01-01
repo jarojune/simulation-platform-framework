@@ -3,11 +3,12 @@
 Reusable application infrastructure for building engineering simulation products with independent,
 evidence-backed physics engines.
 
-**Status: F0 formally accepted 2026-12-21; F1 formally accepted 2026-12-22. F2 plan under review.** No production simulation runtime or
+**Status: F0 formally accepted 2026-12-21; F1 formally accepted 2026-12-22. F2.0 compatibility assessment underway.** No production simulation runtime or
 verified engineering application is supplied by this repository yet.
 
 ## Start here
 
+- [F2.0 release and browser assessment](docs/f2-0-assessment.md)
 - [Proposed F2 implementation plan](docs/phase-f2-plan.md)
 - [F2 review decisions](docs/review/f2-plan-decisions.md)
 - [Platform Foundation Architecture and Requirements Specification](docs/foundation.md)
