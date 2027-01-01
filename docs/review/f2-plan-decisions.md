@@ -1,0 +1,25 @@
+# F2 implementation plan review
+
+**Draft 0.2 · 2027-01-01 · All decisions open**
+
+[Plan](../phase-f2-plan.md) · [F1 acceptance](f1-findings.md) · [Roadmap](../roadmap.md)
+
+Each question is a proposal. Record the owner's response, notes, date and source with
+each decision. Approval of the preceding phase does not decide these questions.
+
+| ID | Review question | Recommendation and tradeoff | Decision |
+| --- | --- | --- | --- |
+| F2-D1 | What must F2 demonstrate? | One bounded real-engine workflow from approval to local storage, export, import and reproducibility. Defer UI, coupling, cloud and studies to protect the integration scope. | Open |
+| F2-D2 | Which reference case should be approved? | Use the thermal pair T1 in section 2, with the proposed F2.0 versions. It is runnable now and exercises scalar observables. Water and structured per-element integration need separate evidence. | Open |
+| F2-D3 | Where should execution run? | Browser-first dedicated worker, local single-job executor and Node reference harness. Require Chromium in CI. Additional host coverage follows separately. | Open |
+| F2-D4 | How should runs fail or stop? | Approve exact inputs and bounds. First accepted terminal transition wins. Preserve diagnostics and incomplete evidence, withhold unusable output and require explicit retry. Review the proposed limits in section 4. | Open |
+| F2-D5 | What must survive restart and interchange? | IndexedDB behind a replaceable store, immutable attempts and a bounded portable bundle. This requires migration, eviction and recovery tests. | Open |
+| F2-D6 | What qualifies as replay for F2? | Require native replay after import at all 11 checkpoints. The candidate runtime now supports it. | Open |
+| F2-D7 | How should the framework handle upstream timing and coupling designs? | Preserve time policy and actual time, reject unsupported operations, keep independent evidence scopes and defer coupled execution. Apply the same-host comparison in section 6. | Open |
+| F2-D8 | What controls implementation and closeout? | Adopt F2.0–F2.6 and ten gates. Require explicit case and tool approval, CI for applicable hosts, separate findings and priorities, and formal closeout. | Open |
+
+## Formal plan disposition
+
+The owner requested “Begin F2 implementation” on 2027-01-01. The
+[F2.0 compatibility assessment](../f2-0-assessment.md) is underway.
+This authorization does not record individual answers to D1–D8 or adopt new pins.
