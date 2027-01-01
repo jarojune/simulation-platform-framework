@@ -1,6 +1,6 @@
 # F2 implementation plan — execution, storage and replay
 
-**Revision 0.1 · Proposed for owner review · 2026-12-22**
+**Revision 0.2 · F2.0 assessment in progress · 2027-01-01**
 
 [Accepted F1 baseline](https://github.com/jarojune/simulation-platform-framework/commit/ba4fb47f8b0df06c4409d637fdbe1555b718cc42) · [Findings](review/f1-findings.md) · [Priorities](review/f1-future-priorities.md) · [Decision register](review/f2-plan-decisions.md)
 
@@ -16,9 +16,17 @@ This extends [ADR 0003](adr/0003-platform-contracts-execution-evidence-ai.md) an
 [roadmap](roadmap.md). F1 contracts and fixtures remain regression tests. F2 adds real
 integration evidence. Scope excludes application UI, water workflow acceptance, distributed
 execution, sweeps, optimization, AI, coupling execution, calibration and measured studies.
-No new solver or changes to engine tolerances. F2 approval and implementation are pending.
+No new solver or changes to engine tolerances. The owner authorized starting F2. Case and dependency choices remain open.
 
 ## 2. Reference case and availability (D1–D2)
+
+### F2.0 update · 2027-01-01
+
+See the [release and browser assessment](f2-0-assessment.md). The proposed T1 baseline
+is now kernel 0.4.1, runtime 0.2.1 and thermal-network 0.2.1. Require native replay.
+Preserve the original string contract identifier and map the known value to platform
+contract 2 explicitly. Pipe-network and protocol are also published. Review a water
+case separately. The historical probe below documents why the baseline changed.
 
 ### Evidence at planning time
 
@@ -148,17 +156,14 @@ uncertainty, criteria and limitations. No inherited physical validation claim.
 
 ## 6. Reproduction and upstream compatibility (D6–D7)
 
-The released runtime inspected for T1 exposes tick, advance and runUntil. The probe found
-no released native run-record/replay API in that baseline. The owner must decide whether
-the following bounded F2 demonstration satisfies the roadmap.
+The new candidate runtime supports native simengr-run/1 records. For D6, require
+recording from initialization, preservation of the original artifact, authorization of a
+linked attempt after import, and successful native replay at all eleven checkpoints
+(step zero and each tenth step through 100). Match each of the ten post-step frames
+independently. Detect deliberate changes to an observable and report the first step
+and key. Refuse unsupported formats, wrong engine versions and unavailable replay.
+Re-execution alone cannot satisfy this proposed gate.
 
-- **Recommended baseline** — Export the approved inputs, exact runtime settings, recorded
-  tick schedule and original frames. Import, validate and explicitly authorize a new linked
-  execution using the pinned packages. Label this a framework re-execution. Report native
-  replay as unavailable when the package lacks it. Keep native artifacts unchanged wherever
-  supported. Never fabricate a native record or replace its format.
-- **Stricter alternative** — Require native export/import and replay for F2 acceptance.
-  If chosen, F2 closeout waits for a compatible published API. A fixture cannot close this gap.
 - **Comparison** — In a pinned host and build, require exact equality of normalized inputs,
   action order, diagnostic content, step counts, observed simulation time and all deterministic
   numerical fields at each of ten checkpoints, including signed zero. Retain stepMs, host
@@ -213,13 +218,13 @@ package publication or changes to solver behavior are authorized by this plannin
 | F2-AC05 | RES-01, VAL-02 | Ten direct versus adapter checkpoints match within the approved policy. Full precision and native warnings preserved. Unusable outputs withheld. |
 | F2-AC06 | PROV-01 | Atomic persistent run and artifacts with version, manifest, environment and timing evidence. Restart and interruption recovery demonstrated. |
 | F2-AC07 | PROV-01, MOD-01 | Fresh-store export/import, integrity and reference checks, adversarial malformed inputs rejected with no partial writes. |
-| F2-AC08 | RUN-01, PROV-01 | Approved reproduction mode demonstrated and explicitly labeled. Missing original engine, unknown policies and unsupported exact endpoints refused. |
+| F2-AC08 | RUN-01, PROV-01 | Native replay matches 11 checkpoints after import. Missing original engine, unknown policies and unsupported exact endpoints refused. |
 | F2-AC09 | VAL-03, ENG-01 | Evidence scope and source remain unchanged through execution, storage, transfer and comparison. No unsupported validation promotion. |
 | F2-AC10 | All F2 scope | Traceability, clean verification, direct and browser CI, failure evidence, limitations, separate future priorities and explicit F2 acceptance. |
 
 ## 9. Review process
 
 Resolve [F2-D1 through F2-D8](review/f2-plan-decisions.md) in order. Record amendments
-and owner decisions before consolidating the plan. Formal plan approval authorizes F2.0.
+and owner decisions before consolidating the plan. The owner authorized commencement of F2 on 2027-01-01.
 The specific reference case and exact tooling require owner sign-off before adoption.
 Bring changes in architecture, reproduction claims or acceptance scope back for review.
