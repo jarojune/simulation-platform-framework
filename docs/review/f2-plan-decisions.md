@@ -23,3 +23,7 @@ each decision. Approval of the preceding phase does not decide these questions.
 The owner requested “Begin F2 implementation” on 2027-01-01. The
 [F2.0 compatibility assessment](../f2-0-assessment.md) is underway.
 This authorization does not record individual answers to D1–D8 or adopt new pins.
+
+On 2027-01-01 the owner directed “Proceed to F2.1”. This authorizes the contract
+and interface step. See [F2.1 scope](../f2-1-contracts.md). The workspace keeps
+its existing pins pending adoption of the F2 candidate versions.

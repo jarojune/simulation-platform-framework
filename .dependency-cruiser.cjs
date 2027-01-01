@@ -1,5 +1,33 @@
 module.exports = {
   forbidden: [
+    // Keep future host code behind public package entry points.
+    {
+      name: "native-isolation",
+      severity: "error",
+      from: { path: "^packages/native/src/" },
+      to: {
+        pathNot:
+          "^(packages/(native/src/|(contracts|core)/dist/index\\.js$)|node_modules/.*@simengr/)",
+      },
+    },
+    {
+      name: "browser-isolation",
+      severity: "error",
+      from: { path: "^packages/browser/src/" },
+      to: {
+        pathNot:
+          "^packages/(browser/src/|(contracts|core|native)/dist/index\\.js$)",
+      },
+    },
+    {
+      name: "native-worker-only",
+      severity: "error",
+      from: {
+        path: "^packages/browser/src/",
+        pathNot: "^packages/browser/src/worker/",
+      },
+      to: { path: "^packages/native/" },
+    },
     { name: "no-cycles", severity: "error", from: {}, to: { circular: true } },
     {
       name: "resolved-only",
