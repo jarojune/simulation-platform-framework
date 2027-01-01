@@ -2,7 +2,7 @@
 
 This increment runs the [accepted T1 case](f2-2-thermal.md) through the
 [F2.1 execution port](f2-1-contracts.md). It covers the worker portion of F2-AC04
-and exercises F2-AC01, F2-AC03 and F2-AC05. Formal acceptance is pending.
+and exercises F2-AC01, F2-AC03 and F2-AC05. The owner [accepted F2.3](review/f2-plan-decisions.md) on 2027-01-01.
 
 ## Host integration
 
