@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "references": [
+    {
+      "path": "../contracts"
+    },
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../native"
+    }
+  ],
+  "include": ["src/**/*.ts"],
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM"]
+  }
+}

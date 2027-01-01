@@ -3,7 +3,7 @@
 Reusable application infrastructure for building engineering simulation products with independent,
 evidence-backed physics engines.
 
-**Status: F0 formally accepted 2026-12-21; F1 formally accepted 2026-12-22. F2.2 thermal integration accepted 2027-01-01.** No production simulation runtime or
+**Status: F0 formally accepted 2026-12-21; F1 formally accepted 2026-12-22. F2.2 thermal integration accepted 2027-01-01. F2.3 under review.** No production simulation runtime or
 verified engineering application is supplied by this repository yet.
 
 ## Start here
@@ -11,6 +11,7 @@ verified engineering application is supplied by this repository yet.
 - [F2.0 release and browser assessment](docs/f2-0-assessment.md)
 - [F2.1 execution contracts and interfaces](docs/f2-1-contracts.md)
 - [F2.2 thermal integration and evidence](docs/f2-2-thermal.md)
+- [F2.3 worker lifecycle and resource controls](docs/f2-3-worker.md)
 - [Proposed F2 implementation plan](docs/phase-f2-plan.md)
 - [F2 review decisions](docs/review/f2-plan-decisions.md)
 - [Platform Foundation Architecture and Requirements Specification](docs/foundation.md)
@@ -44,11 +45,12 @@ From the repository root run the same commands as CI.
 
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts --strict-peer-dependencies
+pnpm exec playwright install --with-deps --only-shell chromium
 pnpm verify
 ```
 
 Verification covers formatting, lint, build, strict types, dependency boundaries, package imports
-and foundation documents, including the F1 conformance suite. Run `pnpm build` before standalone tests.
+and foundation documents, including F1 conformance and the Chromium worker suite. Run `pnpm build` before standalone tests.
 The [workspace](packages/README.md) contains no physics implementation.
 
 Licensed under the [MIT License](LICENSE). Application licensing is decided separately.

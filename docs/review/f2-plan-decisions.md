@@ -42,3 +42,9 @@ Acceptance covers the Thermal Network T1 integration and its pinned versions as
 driver at ten frames and native replay matched all eleven checkpoints. This establishes
 same-host integration agreement only. Physical validation remains unestablished.
 The broader F2 plan decisions and phase closeout remain separate.
+
+## F2.3 commencement · 2027-01-01
+
+The owner directed “Commence F2.3” following the merge of PR #12. The
+[worker implementation](../f2-3-worker.md) exercises the proposed browser tools
+and limits on the review branch. Formal acceptance remains open.

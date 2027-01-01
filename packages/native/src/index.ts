@@ -91,7 +91,14 @@ function parameters(input: Record<string, unknown>) {
   return params;
 }
 
-export async function runThermalPair(input: unknown, host: ApprovalPort) {
+type ThermalFrame = ReturnType<ReturnType<typeof createDriver>["tick"]> & {
+  step: number;
+};
+export async function runThermalPair(
+  input: unknown,
+  host: ApprovalPort,
+  checkpoint?: (frame: ThermalFrame) => Promise<void>,
+) {
   const intent = parseRecord("ExecutionIntent", input);
   const { request, limits } = intent;
   const descriptor = registry.select({
@@ -143,7 +150,7 @@ export async function runThermalPair(input: unknown, host: ApprovalPort) {
   }
   verify(driver.params);
   driver.startRecording({ every: limits.checkpointEvery });
-  const frames: (ReturnType<typeof driver.tick> & { step: number })[] = [];
+  const frames: ThermalFrame[] = [];
   let time = 0;
   for (let step = 10; step <= limits.steps; step += 10) {
     const frame = structuredClone(driver.tick(10, false));
@@ -158,7 +165,9 @@ export async function runThermalPair(input: unknown, host: ApprovalPort) {
     )
       throw new ContractError("invalid-frame", "/frames/" + frames.length);
     time = frame.obs.t!;
-    frames.push({ ...frame, step });
+    const chunk = { ...frame, step };
+    frames.push(chunk);
+    if (checkpoint) await checkpoint(structuredClone(chunk));
     if (frame.diagnostics.some((d) => d.severity === "error")) break;
   }
   const nativeRecord = JSON.stringify(driver.stopRecording());

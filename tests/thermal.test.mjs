@@ -9,38 +9,7 @@ import {
   thermalBuild,
 } from "@platform/native";
 import { direct } from "./integration/direct.mjs";
-const params = {
-  layout: 0,
-  TA: 360,
-  TB: 280,
-  TC: 300,
-  CA: 4184,
-  CB: 4184,
-  CC: 4184,
-  G: 10,
-};
-const revision = {
-  kind: "ModelRevision",
-  schemaVersion: 1,
-  revisionId: "r",
-  projectId: "p",
-  componentIds: ["A", "B", "C"],
-  domainSchemaId: "thermal-pair",
-  domainSchemaVersion: 1,
-  payload: params,
-  units: {
-    layout: "1",
-    TA: "K",
-    TB: "K",
-    TC: "K",
-    CA: "J/K",
-    CB: "J/K",
-    CC: "J/K",
-    G: "W/K",
-  },
-  editorMetadata: { order: ["A", "B", "C"] },
-  assumptions: [],
-};
+import { params, revision } from "./integration/model.mjs";
 const approve = {
   async authorize(intent) {
     assert.ok(Object.isFrozen(intent.request.parameters));
