@@ -27,3 +27,7 @@ This authorization does not record individual answers to D1–D8 or adopt new pi
 On 2027-01-01 the owner directed “Proceed to F2.1”. This authorizes the contract
 and interface step. See [F2.1 scope](../f2-1-contracts.md). The workspace keeps
 its existing pins pending adoption of the F2 candidate versions.
+
+On 2027-01-01 the owner directed “commence F2.2”. The [T1 implementation](../f2-2-thermal.md)
+uses the proposed F2.0 package versions on the review branch. Individual decisions
+and formal case acceptance remain open.

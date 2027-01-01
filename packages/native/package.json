@@ -1,0 +1,19 @@
+{
+  "name": "@platform/native",
+  "version": "0.0.0",
+  "dependencies": {
+    "@platform/contracts": "workspace:*",
+    "@platform/core": "workspace:*",
+    "@simengr/kernel": "0.4.1",
+    "@simengr/runtime": "0.2.1",
+    "@simengr/thermal-network": "0.2.1"
+  },
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  }
+}
