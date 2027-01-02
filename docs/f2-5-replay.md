@@ -2,7 +2,7 @@
 
 This increment exercises F2-AC08 on the [T1 thermal pair](f2-2-thermal.md).
 Scope is the original package versions, fixed steps and a controlled Chromium
-host. Owner acceptance remains open.
+host. The owner [accepted F2.5](review/f2-plan-decisions.md) on 2027-01-01.
 
 ## Replay an imported attempt
 
