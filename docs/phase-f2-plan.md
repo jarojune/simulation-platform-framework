@@ -1,6 +1,6 @@
 # F2 implementation plan — execution, storage and replay
 
-**Revision 0.2 · F2.0 assessment in progress · 2027-01-01**
+**Revision 0.2 · F2.6 closeout review · 2027-01-01**
 
 [Accepted F1 baseline](https://github.com/jarojune/simulation-platform-framework/commit/ba4fb47f8b0df06c4409d637fdbe1555b718cc42) · [Findings](review/f1-findings.md) · [Priorities](review/f1-future-priorities.md) · [Decision register](review/f2-plan-decisions.md)
 
@@ -16,7 +16,7 @@ This extends [ADR 0003](adr/0003-platform-contracts-execution-evidence-ai.md) an
 [roadmap](roadmap.md). F1 contracts and fixtures remain regression tests. F2 adds real
 integration evidence. Scope excludes application UI, water workflow acceptance, distributed
 execution, sweeps, optimization, AI, coupling execution, calibration and measured studies.
-No new solver or changes to engine tolerances. The owner authorized starting F2. Case and dependency choices remain open.
+No new solver or changes to engine tolerances. See the [closeout findings](review/f2-findings.md) for the implemented baseline and open decisions.
 
 ## 2. Reference case and availability (D1–D2)
 

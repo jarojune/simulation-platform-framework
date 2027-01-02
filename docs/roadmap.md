@@ -17,9 +17,9 @@ unfinished dependencies; mock-based acceptance cannot substitute for actual engi
 If the pipe-network engine is not released when needed, demonstrate F2 against a suitable
 released engine and defer the water workflow's real-engine acceptance.
 
-## F2 planning
+## F2 closeout review
 
-The [proposed implementation plan](phase-f2-plan.md) and [decision register](review/f2-plan-decisions.md) are under review. The bounded case needs separate approval before implementation.
+The [F2 findings](review/f2-findings.md) cover the accepted T1 increments through F2.5. The [decision register](review/f2-plan-decisions.md) and final phase disposition remain open. Review [future priorities](review/f2-future-priorities.md) separately.
 
 ## Original sequence after F0
 

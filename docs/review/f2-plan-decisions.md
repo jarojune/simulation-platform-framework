@@ -1,6 +1,6 @@
 # F2 implementation plan review
 
-**Draft 0.2 · 2027-01-01 · All decisions open**
+**Draft 0.2 · 2027-01-01 · Individual plan decisions open, see F2.6 review below**
 
 [Plan](../phase-f2-plan.md) · [F1 acceptance](f1-findings.md) · [Roadmap](../roadmap.md)
 
@@ -93,3 +93,24 @@ and ten independent frames matched. The reviewed build passed 65 Node tests,
 19 Chromium scenarios and [GitHub Actions](https://github.com/jarojune/simulation-platform-framework/actions/runs/53242895631).
 Cross-host reproducibility and physical validation remain unestablished.
 Formal F2 closeout remains open.
+
+## F2.6 review
+
+On 2027-01-01 the owner directed “Commence F2.6” after PR #15 merged. The
+[findings](f2-findings.md) and [future priorities](f2-future-priorities.md)
+are ready for review. Previous increment acceptances stand as recorded above.
+They did not individually answer the eight plan questions. The following is a
+proposed disposition in plan order. No answer or final approval has been inferred.
+
+| Decision | Proposed resolution for owner confirmation |
+| --- | --- |
+| F2-D1 | Accept one bounded T1 workflow from approval through imported replay. Defer the water application to F3. |
+| F2-D2 | Confirm the accepted T1 baseline with kernel 0.4.1, runtime 0.2.1 and thermal-network 0.2.1. |
+| F2-D3 | Confirm dedicated workers, Node reference checks, esbuild 0.28.2 and Playwright 1.66.1 with Chromium in CI. |
+| F2-D4 | Retain a single active job, 100 steps in chunks of ten, a 30 s deadline, 1 s cancellation grace and one terminal outcome. |
+| F2-D5 | Accept IndexedDB v1 and bounded 16 MiB archives. Accept deletion and restore as the data-loss test, with real eviction and schema migration deferred. |
+| F2-D6 | Require explicit replay approval, a linked attempt, 11 native checkpoints and ten independent frame comparisons. |
+| F2-D7 | Retain exact same-host fixed-step comparisons. Defer coupling, variable-step formats and cross-host guarantees. |
+| F2-D8 | Review the ten gates and limitations, then record formal F2 acceptance or requested corrections separately. |
+
+**Final F2 disposition remains open.** No F3 implementation or package release is authorized by this review.

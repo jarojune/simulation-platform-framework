@@ -31,6 +31,9 @@ export function validateOutput(
     result.metadata.nativeContract !== intent.nativeContract ||
     result.metadata.policy !== intent.policy ||
     result.metadata.steps !== intent.limits.steps ||
+    result.metadata.timeUnit !== "s" ||
+    typeof result.metadata.dt !== "number" ||
+    !(result.metadata.dt > 0) ||
     result.metadata.achievedTime !== frames.at(-1)?.obs.t ||
     result.requestId !== r.requestId ||
     result.revisionId !== r.revisionId ||
@@ -46,7 +49,11 @@ export function validateOutput(
     record.steps !== 100 ||
     record.every !== 10 ||
     record.seed !== r.seed ||
+    record.start !== undefined ||
+    record.model !== undefined ||
+    !Array.isArray(record.events) ||
     record.events.length !== 0 ||
+    !Array.isArray(record.checkpoints) ||
     Object.keys(record.params).length !== Object.keys(r.parameters).length ||
     Object.entries(r.parameters).some(([key, v]) => v !== record.params[key]) ||
     record.checkpoints.length !== 11 ||
