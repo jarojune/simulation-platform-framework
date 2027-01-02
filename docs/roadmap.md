@@ -1,6 +1,6 @@
 # Development roadmap
 
-Status: F0 accepted by owner on 2026-12-21; F1 formally accepted 2026-12-22. Phase boundaries are capability-based
+Status: F0 accepted by owner on 2026-12-21; F1 formally accepted 2026-12-22. F2 formally accepted 2027-01-02. Phase boundaries are capability-based
 acceptance gates, not calendar commitments.
 
 | Phase | Deliverable | Exit gate |
@@ -17,9 +17,9 @@ unfinished dependencies; mock-based acceptance cannot substitute for actual engi
 If the pipe-network engine is not released when needed, demonstrate F2 against a suitable
 released engine and defer the water workflow's real-engine acceptance.
 
-## F2 planning
+## F2 closeout
 
-The [proposed implementation plan](phase-f2-plan.md) and [decision register](review/f2-plan-decisions.md) are under review. The bounded case needs separate approval before implementation.
+The owner approved [all eight decisions](review/f2-plan-decisions.md) and accepted the bounded Thermal Network T1 workflow through F2.6. The [findings](review/f2-findings.md) document the ten gates and limitations. Review [future priorities](review/f2-future-priorities.md) separately.
 
 ## Original sequence after F0
 

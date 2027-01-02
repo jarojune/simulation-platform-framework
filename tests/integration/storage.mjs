@@ -175,7 +175,108 @@ test("IndexedDB and portable T1 attempts", async (t) => {
         });
       },
     );
+    await t.test(
+      "F2-AC04 | journal a cancellation and deadline with real workers",
+      async () => {
+        await page.evaluate(async () => {
+          const { db, model } = window;
+          for (const mode of ["cancel", "timeout"]) {
+            let now = 0;
+            const clock = {
+              now: () => now,
+              after(ms, callback) {
+                const handle = window.setTimeout(callback, ms);
+                return () => window.clearTimeout(handle);
+              },
+            };
+            const executor = window.createExecutor(
+              () => {
+                const worker = new Worker("/worker.js");
+                worker.addEventListener("message", ({ data }) => {
+                  if (data.type !== "frame") return;
+                  if (data.frame.step === 10)
+                    data.frame.diagnostics.push({
+                      code: "probe",
+                      key: "TA",
+                      severity: "warning",
+                      message: "injected warning",
+                    });
+                  // Three frames have already been acknowledged when the fourth arrives.
+                  if (data.frame.step === 40) {
+                    if (mode === "cancel") void executor.cancel(mode);
+                    else now = 30000;
+                  }
+                });
+                return worker;
+              },
+              async () => "test-approval",
+              clock,
+            );
+            const ticket = await executor.approve(
+              model,
+              "request-" + mode,
+              mode,
+            );
+            await db.run(executor, ticket);
+          }
+        });
+      },
+    );
     page = await open("source");
+    await t.test(
+      "F2-AC04/05/06 | incomplete traces and warning details survive restart",
+      async () => {
+        for (const id of ["cancel", "timeout"]) {
+          const { row, trace } = await page.evaluate(async (id) => {
+            const db = window.db;
+            const row = await db.read(id);
+            const trace = JSON.parse(
+              new TextDecoder().decode(await db.artifacts(id).read("trace")),
+            );
+            return { row, trace };
+          }, id);
+          assert.deepEqual(
+            row.events.map((e) => e.state),
+            [
+              "queued",
+              "running",
+              "running",
+              "running",
+              id === "cancel" ? "cancelled" : "failed",
+            ],
+          );
+          assert.equal(
+            row.events.at(-1).reason,
+            id === "cancel" ? "cancelled" : "timeout",
+          );
+          assert.equal(row.record.usability, "unusable");
+          assert.equal(row.result, undefined);
+          assert.equal(trace.incomplete, true);
+          assert.deepEqual(
+            trace.frames.map((f) => f.step),
+            [10, 20, 30],
+          );
+          const warning = trace.frames[0].diagnostics[0];
+          assert.deepEqual(warning, {
+            code: "probe",
+            key: "TA",
+            severity: "warning",
+            message: "injected warning",
+          });
+          assert.deepEqual(row.events[1].diagnostics[0].nativeData, warning);
+          assert.deepEqual(row.record.diagnostics.at(-1).nativeData, warning);
+          await assert.rejects(
+            page.evaluate(
+              (id) =>
+                window.exec.approveReplay(window.db, id, "other", "child"),
+              id,
+            ),
+            /replay-source-unusable/,
+          );
+        }
+      },
+    );
+
     await t.test(
       "restart persists results and recovers only abandoned attempts",
       async () => {
@@ -214,10 +315,11 @@ test("IndexedDB and portable T1 attempts", async (t) => {
         }
       },
     );
+    const afterRestart = await page.evaluate(() => window.readText());
     page = await open("recipient");
     await page.evaluate((w) => {
       window.wire = w;
-    }, wire);
+    }, afterRestart);
     await t.test(
       "untrusted imports refuse corruption, duplicate keys and unsupported versions",
       async () => {
@@ -244,6 +346,14 @@ test("IndexedDB and portable T1 attempts", async (t) => {
             return utf8.encode(window.canonical(data));
           };
           for (const change of [
+            (p) => (p.bundle.events.at(-1).simulatedSeconds += 1),
+            (p) => (p.bundle.intent.limits.chunkSteps = 5),
+            (p) => (p.bundle.record.environment.reason = "timeout"),
+            (p) => (p.bundle.result.metadata.timeUnit = "h"),
+            (p) => (p.bundle.record.diagnostics = []),
+            (p) => (p.bundle.result.metadata.dt = 0),
+            (p) => (p.bundle.record.evidence[0].scope = "changed"),
+            (p) => (p.bundle.descriptor.evidence[0].source = "unrelated"),
             (p) => (p.format = "platform-run/2"),
             (p) => (p.bundle.schemaVersion = 2),
             (p) => p.entries.push(p.entries[0]),
@@ -534,6 +644,53 @@ test("IndexedDB and portable T1 attempts", async (t) => {
     }
     page = await open("recipient");
     await t.test(
+      "F2-AC09 | preserve the T1 evidence through restart, transfer and replay",
+      async () => {
+        const original = JSON.parse(wire).payload.bundle;
+        const expected = original.descriptor.evidence;
+        assert.equal(expected.length, 1);
+        assert.equal(expected[0].kind, "integration");
+        assert.equal(expected[0].source, "tests/thermal.test.mjs");
+        assert.equal(expected[0].scope, "T1 direct driver comparison");
+        assert.equal(
+          expected[0].limitations,
+          "Same-host scalar integration only",
+        );
+        const [parent, child] = await page.evaluate(async () => [
+          await window.db.read("a"),
+          await window.db.read("linked"),
+        ]);
+        for (const bundle of [original, parent, child]) {
+          for (const layer of [
+            bundle.descriptor,
+            bundle.record,
+            bundle.result,
+          ]) {
+            assert.equal(layer.physicalValidation, "not-established");
+            assert.deepEqual(layer.evidence, expected);
+          }
+          assert.deepEqual(
+            bundle.events.map((e) => e.sequence),
+            Array.from({ length: 12 }, (_, i) => i),
+          );
+          assert.deepEqual(
+            bundle.events.map((e) => e.steps),
+            [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 100],
+          );
+          assert.equal(
+            bundle.events.at(-1).simulatedSeconds,
+            bundle.result.metadata.achievedTime,
+          );
+          assert.equal(bundle.record.environment.incomplete, false);
+        }
+        assert.deepEqual(child.result.results, parent.result.results);
+        assert.equal(
+          child.record.environment.replay.nativeSha256,
+          parent.artifacts.find((d) => d.role === "native-record").sha256,
+        );
+      },
+    );
+    await t.test(
       "linked comparison and original survive a second restart",
       async () => {
         const proof = await page.evaluate(
@@ -542,6 +699,49 @@ test("IndexedDB and portable T1 attempts", async (t) => {
         );
         assert.equal(proof.comparison.native.compared, 11);
         assert.equal(await page.evaluate(() => window.readText()), wire);
+      },
+    );
+    await t.test(
+      "F2-AC07 | restore from backup after clearing storage and refuse a newer database",
+      async () => {
+        const result = await page.evaluate(async () => {
+          const name = "loss-test";
+          const bytes = await window.db.exportBundle("a");
+          const original = await window.openRunStore(name);
+          await original.importBundle(bytes);
+          original.close();
+          const request = (req) =>
+            new Promise((resolve, reject) => {
+              req.onsuccess = () => resolve(req.result);
+              req.onerror = () => reject(req.error);
+            });
+          await request(window.indexedDB.deleteDatabase(name));
+          const empty = await window.openRunStore(name);
+          const ids = await empty.list();
+          await empty.importBundle(bytes);
+          const restored = await empty.exportBundle("a");
+          empty.close();
+          const newer = await request(window.indexedDB.open(name, 2));
+          newer.close();
+          let refusal;
+          try {
+            await window.openRunStore(name);
+          } catch (e) {
+            refusal = e.name;
+          }
+          return {
+            ids,
+            exact:
+              restored.length === bytes.length &&
+              restored.every((x, i) => x === bytes[i]),
+            refusal,
+          };
+        });
+        assert.deepEqual(result, {
+          ids: [],
+          exact: true,
+          refusal: "VersionError",
+        });
       },
     );
   } finally {

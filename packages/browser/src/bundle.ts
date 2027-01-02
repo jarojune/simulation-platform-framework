@@ -126,6 +126,18 @@ export async function unpack(bytes: Uint8Array) {
     record.environment.storageVersion !== 1
   )
     throw Error("provenance-mismatch");
+  // A terminal transition cannot advance the simulation. Wall time can still increase.
+  const terminal = bundle.events.at(-1)!;
+  const last = bundle.events.at(-2)!;
+  if (
+    canonical(intent.limits) !== canonical(pairLimits) ||
+    terminal.steps !== last.steps ||
+    !Object.is(terminal.simulatedSeconds, last.simulatedSeconds) ||
+    record.environment.reason !== (terminal.reason ?? null) ||
+    canonical(record.diagnostics) !==
+      canonical(bundle.events.flatMap((e) => e.diagnostics))
+  )
+    throw Error("journal-mismatch");
   const blobs = new Map<string, Uint8Array>();
   for (const [i, d] of artifacts.entries()) {
     const entry = p.entries[i]!;
@@ -146,25 +158,41 @@ export async function unpack(bytes: Uint8Array) {
       throw Error("artifact-integrity");
     blobs.set(entry.id, raw);
   }
-  if (record.status === "completed") {
-    const trace = artifacts.find((d) => d.role === "trace");
-    if (!trace || !result || !record.nativeRecordRef)
-      throw Error("missing-results");
+  const traces = artifacts.filter((d) => d.role === "trace");
+  const progress = bundle.events.filter((e) => e.state === "running");
+  if (
+    traces.length > 1 ||
+    progress.some(
+      (e, i) =>
+        e.steps !== (i + 1) * pairLimits.chunkSteps ||
+        e.simulatedSeconds <= (progress[i - 1]?.simulatedSeconds ?? 0),
+    )
+  )
+    throw Error("trace-progress");
+  const trace = traces[0];
+  if (!trace && terminal.reason !== "interrupted") throw Error("missing-trace");
+  let frames: Frame[] = [];
+  if (trace) {
     const t = bounded(decode(blobs.get(trace.artifactId)!), "trace");
-    if (t.incomplete !== false || !Array.isArray(t.frames))
+    if (
+      t.incomplete !== (record.status !== "completed") ||
+      !Array.isArray(t.frames)
+    )
       throw Error("partial-results");
-    const frames: Frame[] = t.frames;
-    const progress = bundle.events.filter((e) => e.state === "running");
+    frames = t.frames;
     if (
       progress.length !== frames.length ||
       frames.some(
         (f, i) =>
-          f.step !== (i + 1) * 10 ||
+          f.seq !== i ||
           progress[i]?.steps !== f.step ||
           progress[i]?.simulatedSeconds !== f.obs.t,
       )
     )
       throw Error("trace-progress");
+  }
+  if (record.status === "completed") {
+    if (!result || !record.nativeRecordRef) throw Error("missing-results");
     validateOutput({ revision, intent, descriptor, diagnostics: [] }, frames, {
       type: "done",
       sequence: 11,
