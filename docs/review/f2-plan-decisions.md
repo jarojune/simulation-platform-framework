@@ -76,3 +76,20 @@ eight storage scenarios passed. [GitHub Actions](https://github.com/jarojune/sim
 passed on the reviewed commit. The quota test used an injected error. Transaction
 rollback used real IndexedDB. Native replay after import remains in F2.5.
 The broader F2 decisions and phase closeout remain separate.
+
+## F2.5 commencement · 2027-01-01
+
+The owner directed “Commence F2.5” after PR #14 merged. The [native replay
+and reproduction comparison](../f2-5-replay.md) entered review.
+
+## F2.5 acceptance · 2027-01-01
+
+The owner stated “I accept F2.5” for [PR #15](https://github.com/jarojune/simulation-platform-framework/pull/15)
+at commit `82bb1956a8cf28478582b15972a41172c1a2cb77`. No additional notes were supplied.
+
+Acceptance covers [native replay after import](../f2-5-replay.md) for the pinned
+Thermal Network T1 case in controlled Chromium profiles. All 11 native checkpoints
+and ten independent frames matched. The reviewed build passed 65 Node tests,
+19 Chromium scenarios and [GitHub Actions](https://github.com/jarojune/simulation-platform-framework/actions/runs/53242895631).
+Cross-host reproducibility and physical validation remain unestablished.
+Formal F2 closeout remains open.

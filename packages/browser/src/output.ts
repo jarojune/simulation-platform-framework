@@ -1,3 +1,4 @@
+import type { ReplayComparison } from "./protocol.js";
 import { canonical, bounded, serialize } from "./json.js";
 import type {
   ArtifactDescriptor,
@@ -80,6 +81,8 @@ export async function report(
   frames: Frame[],
   diagnostics: Diagnostic[],
   output?: { result: ResultEnvelope; raw: string },
+  comparison?: ReplayComparison,
+  mismatchedRecord?: string,
 ) {
   const { intent, descriptor } = preview;
   const contents = new Map<string, Uint8Array>();
@@ -106,7 +109,8 @@ export async function report(
     );
   }
   await add("trace", serialize({ incomplete: !output, frames }));
-  if (output) await add("native-record", output.raw);
+  const raw = output?.raw ?? mismatchedRecord;
+  if (raw) await add("native-record", raw);
   const record = parseRecord("RunRecord", {
     kind: "RunRecord",
     schemaVersion: 1,
@@ -119,13 +123,16 @@ export async function report(
       attemptId: intent.attemptId,
       incomplete: !output,
       reason: terminal.reason ?? null,
+      ...(preview.replay
+        ? { replay: { ...preview.replay, comparison: comparison ?? null } }
+        : {}),
     },
     platformVersion: "0.0.0",
     artifactRefs: [...contents.keys()],
     diagnostics,
     evidence: descriptor.evidence,
     physicalValidation: descriptor.physicalValidation,
-    ...(output ? { nativeRecordRef: "native-record" } : {}),
+    ...(raw ? { nativeRecordRef: "native-record" } : {}),
   });
   return {
     record,

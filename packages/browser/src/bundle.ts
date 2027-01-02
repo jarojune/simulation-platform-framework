@@ -32,7 +32,7 @@ export function lineage(history: readonly ModelRevision[]) {
   }
   return Array.from(retired).sort();
 }
-async function digest(bytes: Uint8Array) {
+export async function digest(bytes: Uint8Array) {
   const hash = await crypto.subtle.digest("SHA-256", bytes.slice());
   return Array.from(new Uint8Array(hash), (b) =>
     b.toString(16).padStart(2, "0"),

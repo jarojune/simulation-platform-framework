@@ -1,4 +1,4 @@
-/* global window, Worker, TextDecoder, TextEncoder, IDBObjectStore, crypto, DOMException */
+/* global atob,btoa,window, Worker, TextDecoder, TextEncoder, IDBObjectStore, crypto, DOMException */
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -233,7 +233,7 @@ test("IndexedDB and portable T1 attempts", async (t) => {
           ];
           window.rewrite = async (mutate) => {
             const data = JSON.parse(window.wire);
-            mutate(data.payload);
+            await mutate(data.payload);
             const hash = await crypto.subtle.digest(
               "SHA-256",
               utf8.encode(window.canonical(data.payload)),
@@ -343,6 +343,205 @@ test("IndexedDB and portable T1 attempts", async (t) => {
         assert.equal(result.origin, "imported");
         assert.equal(result.wire, wire);
         assert.equal(JSON.parse(result.native).checkpoints.length, 11);
+      },
+    );
+    await t.test(
+      "replay requires fresh approval, immutable source and original build",
+      async () => {
+        const result = await page.evaluate(async () => {
+          const { db } = window;
+          let count = 0;
+          const deny = window.createExecutor(
+            () => new Worker("/worker.js"),
+            async (p) => {
+              if (!Object.isFrozen(p.replay)) throw Error("mutable binding");
+              count++;
+              return null;
+            },
+          );
+          async function reject(p) {
+            try {
+              await p;
+            } catch (e) {
+              return e.message;
+            }
+            throw Error("unexpected approval");
+          }
+          const refusal = await reject(
+            deny.approveReplay(db, "a", "new", "denied"),
+          );
+          await reject(deny.approveReplay(db, "a", "q", "reuse"));
+          await reject(deny.approveReplay(db, "a", "new", "a"));
+          for (const patch of [
+            { runtimeVersion: "0.1.0" },
+            { policy: "exact-cover" },
+            { policy: "unknown" },
+            { adapterBuild: "stale" },
+            { manifestDigest: "0".repeat(64) },
+          ]) {
+            const bytes = await window.rewrite((p) => {
+              Object.assign(p.bundle.intent, patch);
+              Object.assign(p.bundle.result.metadata, patch);
+            });
+            await reject(
+              deny.approveReplay(
+                { exportBundle: async () => bytes },
+                "a",
+                "new",
+                "bad",
+              ),
+            );
+          }
+          return { refusal, count, ids: await db.list() };
+        });
+        assert.deepEqual(result, {
+          refusal: "approval-denied",
+          count: 1,
+          ids: ["a"],
+        });
+      },
+    );
+    await t.test(
+      "native replay after profile transfer and independent ten-frame comparison",
+      async () => {
+        const data = await page.evaluate(async () => {
+          const { db } = window;
+          const executor = window.createExecutor(
+            () => new Worker("/worker.js"),
+            async (preview) =>
+              preview.replay?.sourceId === "a" ? "new-review" : null,
+          );
+          const ticket = await executor.approveReplay(
+            db,
+            "a",
+            "q-replay",
+            "linked",
+          );
+          const row = await db.run(executor, ticket);
+          return {
+            approval: row.approvalRef,
+            parent: row.intent.parentAttemptId,
+            origin: await db.origin("linked"),
+            source: await window.readText(),
+            proof: row.record.environment.replay,
+            ids: await db.list(),
+            status: row.record.status,
+          };
+        });
+        assert.equal(data.status, "completed");
+        assert.equal(data.approval, "new-review");
+        assert.equal(data.origin, "local");
+        assert.equal(data.parent, "a");
+        assert.equal(data.source, wire);
+        assert.deepEqual(data.ids, ["a", "linked"]);
+        assert.equal(data.proof.comparison.matched, true);
+        assert.equal(data.proof.comparison.matchedFrames, 10);
+        assert.deepEqual(data.proof.comparison.native, {
+          matched: true,
+          compared: 11,
+          difference: null,
+        });
+      },
+    );
+    for (const mode of ["observable", "diagnostic", "missing-proof"]) {
+      await t.test("withhold results on " + mode, async () => {
+        const result = await page.evaluate(async (mode) => {
+          const store = await window.openRunStore(mode);
+          const bytes = await window.rewrite(async (p) => {
+            async function update(id, fn) {
+              const entry = p.entries.find((e) => e.id === id);
+              const value = JSON.parse(atob(entry.base64));
+              fn(value);
+              const text = JSON.stringify(value);
+              entry.base64 = btoa(text);
+              const descriptor = p.bundle.artifacts.find(
+                (d) => d.artifactId === id,
+              );
+              descriptor.byteLength = text.length;
+              const hash = await crypto.subtle.digest(
+                "SHA-256",
+                new TextEncoder().encode(text),
+              );
+              descriptor.sha256 = Array.from(new Uint8Array(hash), (x) =>
+                x.toString(16).padStart(2, "0"),
+              ).join("");
+            }
+            if (mode === "observable") {
+              await update(
+                "native-record",
+                (r) => (r.checkpoints[5].obs.TA += 1),
+              );
+              await update("trace", (r) => (r.frames[4].obs.TA += 1));
+              p.bundle.result.results.find(
+                (row) => row.key === "TA",
+              ).values[4] += 1;
+            }
+            if (mode === "diagnostic")
+              await update("trace", (r) =>
+                r.frames[3].diagnostics.push({
+                  code: "extra",
+                  severity: "warning",
+                  message: "unexpected",
+                }),
+              );
+          });
+          await store.importBundle(bytes);
+          const executor = window.createExecutor(
+            () => {
+              const worker = new Worker("/worker.js");
+              if (mode === "missing-proof")
+                worker.addEventListener("message", ({ data }) => {
+                  if (data.type === "done") delete data.nativeCheck;
+                });
+              return worker;
+            },
+            async () => "compare",
+          );
+          const ticket = await executor.approveReplay(
+            store,
+            "a",
+            "repro",
+            "child",
+          );
+          const child = await store.run(executor, ticket);
+          const original = await store.exportBundle("a");
+          store.close();
+          return {
+            immutable: original.every((x, i) => x === bytes[i]),
+            status: child.record.status,
+            usable: !!child.result,
+            check: child.record.environment.replay.comparison,
+          };
+        }, mode);
+        assert.equal(result.immutable, true);
+        assert.equal(result.status, "failed");
+        assert.equal(result.usable, false);
+        if (mode === "observable") {
+          assert.equal(result.check.first.step, 50);
+          assert.equal(result.check.first.field, "/obs/TA");
+          assert.equal(
+            result.check.first.expected,
+            result.check.first.actual + 1,
+          );
+          assert.equal(result.check.native.compared, 6);
+        } else if (mode === "diagnostic") {
+          assert.equal(result.check.native.matched, true);
+          assert.equal(result.check.matchedFrames, 9);
+          assert.equal(result.check.first.step, 40);
+          assert.equal(result.check.first.field, "/diagnostics/0");
+        } else assert.equal(result.check, null);
+      });
+    }
+    page = await open("recipient");
+    await t.test(
+      "linked comparison and original survive a second restart",
+      async () => {
+        const proof = await page.evaluate(
+          async () =>
+            (await window.db.read("linked")).record.environment.replay,
+        );
+        assert.equal(proof.comparison.native.compared, 11);
+        assert.equal(await page.evaluate(() => window.readText()), wire);
       },
     );
   } finally {

@@ -1,5 +1,5 @@
 import { checkManifest, getQuantity } from "@simengr/kernel";
-import { createDriver } from "@simengr/runtime";
+import { createDriver, parseRunRecord, replay } from "@simengr/runtime";
 import { thermalNetwork as engine } from "@simengr/thermal-network";
 import {
   ContractError,
@@ -274,4 +274,47 @@ export function prepareThermalPair(revision: unknown, requestId: string) {
     registry.select({ ...identity, intent: "production", capability: "tick" }),
     { requestId, seed: 1 },
   );
+}
+
+// Only the fixed T1 profile may reach the synchronous upstream replayer.
+// Validate against the independently recorded approved run before executing.
+export function replayThermalPair(source: string, fresh: string) {
+  if (typeof replay !== "function") throw Error("native-replay-unavailable");
+  const record = parseRunRecord(source);
+  const reference = parseRunRecord(fresh);
+  if (
+    record.format !== "simengr-run/1" ||
+    record.engine !== identity.engineId ||
+    record.version !== identity.engineVersion ||
+    record.contract !== "2" ||
+    record.model !== undefined ||
+    record.start !== undefined ||
+    record.events.length ||
+    record.seed !== 1 ||
+    record.steps !== 100 ||
+    record.every !== 10 ||
+    record.checkpoints.length !== 11 ||
+    record.checkpoints.some((cp, i) => cp.step !== i * 10) ||
+    Object.keys(record.params).length !== 8 ||
+    Object.entries(parameters(record.params)).some(
+      ([key, value]) => !Object.is(reference.params[key], value),
+    )
+  )
+    throw Error("unsupported-replay");
+  const result = replay(engine, record);
+  if (JSON.stringify(result.record) !== fresh)
+    throw Error("native-driver-disagreement");
+  const d = result.difference;
+  return {
+    matched: result.matched,
+    compared: result.compared,
+    difference: d
+      ? {
+          step: d.step,
+          key: d.key,
+          expected: d.recorded ?? null,
+          actual: d.replayed ?? null,
+        }
+      : null,
+  };
 }

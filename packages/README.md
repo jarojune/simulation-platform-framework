@@ -7,6 +7,7 @@ F2.1 adds [execution contracts and host interfaces](../docs/f2-1-contracts.md).
 F2.2 adds the private [thermal pair adapter](../docs/f2-2-thermal.md) in `@platform/native`.
 F2.3 adds [the browser executor](../docs/f2-3-worker.md) in `@platform/browser`. Only its worker entry imports the native adapter.
 F2.4 adds [persistent attempts and portable bundles](../docs/f2-4-storage.md) through `openRunStore`.
+F2.5 adds [approved native replay](../docs/f2-5-replay.md) and exact checkpoint comparison.
 
 
 - `@platform/contracts` owns shared types and schema definitions. It can import only its own source.

@@ -2,6 +2,7 @@ import { pairLimits } from "../protocol.js";
 import {
   prepareThermalPair,
   runThermalPair,
+  replayThermalPair,
   thermalBuild,
 } from "@platform/native";
 import { parseRecord } from "@platform/core";
@@ -77,6 +78,11 @@ self.onmessage = async ({ data }: MessageEvent<Command>) => {
     if (run.status !== "completed") throw Error("unusable");
     send({
       type: "done",
+      ...(data.replaySource !== undefined
+        ? {
+            nativeCheck: replayThermalPair(data.replaySource, run.nativeRecord),
+          }
+        : {}),
       attemptId,
       sequence: ++sequence,
       nativeRecord: run.nativeRecord,
