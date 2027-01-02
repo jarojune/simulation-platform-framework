@@ -1,22 +1,21 @@
 # F2 implementation plan review
 
-**Draft 0.2 · 2027-01-01 · Individual plan decisions open, see F2.6 review below**
+**All eight decisions approved and F2 formally accepted on 2027-01-02.**
 
 [Plan](../phase-f2-plan.md) · [F1 acceptance](f1-findings.md) · [Roadmap](../roadmap.md)
 
-Each question is a proposal. Record the owner's response, notes, date and source with
-each decision. Approval of the preceding phase does not decide these questions.
+The table retains the original recommendations. The approved resolutions under F2.6 govern the final scope, including the deferrals in F2-D5.
 
 | ID | Review question | Recommendation and tradeoff | Decision |
 | --- | --- | --- | --- |
-| F2-D1 | What must F2 demonstrate? | One bounded real-engine workflow from approval to local storage, export, import and reproducibility. Defer UI, coupling, cloud and studies to protect the integration scope. | Open |
-| F2-D2 | Which reference case should be approved? | Use the thermal pair T1 in section 2, with the proposed F2.0 versions. It is runnable now and exercises scalar observables. Water and structured per-element integration need separate evidence. | Open |
-| F2-D3 | Where should execution run? | Browser-first dedicated worker, local single-job executor and Node reference harness. Require Chromium in CI. Additional host coverage follows separately. | Open |
-| F2-D4 | How should runs fail or stop? | Approve exact inputs and bounds. First accepted terminal transition wins. Preserve diagnostics and incomplete evidence, withhold unusable output and require explicit retry. Review the proposed limits in section 4. | Open |
-| F2-D5 | What must survive restart and interchange? | IndexedDB behind a replaceable store, immutable attempts and a bounded portable bundle. This requires migration, eviction and recovery tests. | Open |
-| F2-D6 | What qualifies as replay for F2? | Require native replay after import at all 11 checkpoints. The candidate runtime now supports it. | Open |
-| F2-D7 | How should the framework handle upstream timing and coupling designs? | Preserve time policy and actual time, reject unsupported operations, keep independent evidence scopes and defer coupled execution. Apply the same-host comparison in section 6. | Open |
-| F2-D8 | What controls implementation and closeout? | Adopt F2.0–F2.6 and ten gates. Require explicit case and tool approval, CI for applicable hosts, separate findings and priorities, and formal closeout. | Open |
+| F2-D1 | What must F2 demonstrate? | One bounded real-engine workflow from approval to local storage, export, import and reproducibility. Defer UI, coupling, cloud and studies to protect the integration scope. | Approved 2027-01-02 |
+| F2-D2 | Which reference case should be approved? | Use the thermal pair T1 in section 2, with the proposed F2.0 versions. It is runnable now and exercises scalar observables. Water and structured per-element integration need separate evidence. | Approved 2027-01-02 |
+| F2-D3 | Where should execution run? | Browser-first dedicated worker, local single-job executor and Node reference harness. Require Chromium in CI. Additional host coverage follows separately. | Approved 2027-01-02 |
+| F2-D4 | How should runs fail or stop? | Approve exact inputs and bounds. First accepted terminal transition wins. Preserve diagnostics and incomplete evidence, withhold unusable output and require explicit retry. Review the proposed limits in section 4. | Approved 2027-01-02 |
+| F2-D5 | What must survive restart and interchange? | IndexedDB behind a replaceable store, immutable attempts and a bounded portable bundle. This requires migration, eviction and recovery tests. | Approved 2027-01-02 |
+| F2-D6 | What qualifies as replay for F2? | Require native replay after import at all 11 checkpoints. The candidate runtime now supports it. | Approved 2027-01-02 |
+| F2-D7 | How should the framework handle upstream timing and coupling designs? | Preserve time policy and actual time, reject unsupported operations, keep independent evidence scopes and defer coupled execution. Apply the same-host comparison in section 6. | Approved 2027-01-02 |
+| F2-D8 | What controls implementation and closeout? | Adopt F2.0–F2.6 and ten gates. Require explicit case and tool approval, CI for applicable hosts, separate findings and priorities, and formal closeout. | Approved 2027-01-02 |
 
 ## Formal plan disposition
 
@@ -92,17 +91,15 @@ Thermal Network T1 case in controlled Chromium profiles. All 11 native checkpoin
 and ten independent frames matched. The reviewed build passed 65 Node tests,
 19 Chromium scenarios and [GitHub Actions](https://github.com/jarojune/simulation-platform-framework/actions/runs/53242895631).
 Cross-host reproducibility and physical validation remain unestablished.
-Formal F2 closeout remains open.
+Formal F2 closeout was still pending at F2.5.
 
 ## F2.6 review
 
 On 2027-01-01 the owner directed “Commence F2.6” after PR #15 merged. The
 [findings](f2-findings.md) and [future priorities](f2-future-priorities.md)
-are ready for review. Previous increment acceptances stand as recorded above.
-They did not individually answer the eight plan questions. The following is a
-proposed disposition in plan order. No answer or final approval has been inferred.
+were presented for review. On 2027-01-02 the owner approved all eight resolutions below as a group, without amendments or additional notes.
 
-| Decision | Proposed resolution for owner confirmation |
+| Decision | Approved resolution · 2027-01-02 |
 | --- | --- |
 | F2-D1 | Accept one bounded T1 workflow from approval through imported replay. Defer the water application to F3. |
 | F2-D2 | Confirm the accepted T1 baseline with kernel 0.4.1, runtime 0.2.1 and thermal-network 0.2.1. |
@@ -113,4 +110,10 @@ proposed disposition in plan order. No answer or final approval has been inferre
 | F2-D7 | Retain exact same-host fixed-step comparisons. Defer coupling, variable-step formats and cross-host guarantees. |
 | F2-D8 | Review the ten gates and limitations, then record formal F2 acceptance or requested corrections separately. |
 
-**Final F2 disposition remains open.** No F3 implementation or package release is authorized by this review.
+## Formal F2 acceptance · 2027-01-02
+
+The owner stated “I Approve the proposed F2 decisions, formally accept F2.” This statement is the source for F2-D1 through F2-D8 and the separate phase acceptance decision. No additional notes were supplied.
+
+The owner accepted the bounded Thermal Network T1 workflow through F2.6 in [PR #16](https://github.com/jarojune/simulation-platform-framework/pull/16) at [the reviewed commit](https://github.com/jarojune/simulation-platform-framework/commit/9b74c95ba1e18e9c2bf8b0287171031009c55146). All 68 Node tests and 23 Chromium scenarios passed. [GitHub Actions](https://github.com/jarojune/simulation-platform-framework/actions/runs/53246578866) passed on that commit. This completes F2-AC10.
+
+The [findings](f2-findings.md) retain the tested limits. Physical validation and cross-host reproducibility remain unestablished. F3 implementation and package release remain separate decisions.

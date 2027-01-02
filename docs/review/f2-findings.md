@@ -1,10 +1,10 @@
 # F2 closeout review
 
-**2027-01-01 · Ready for owner review.** The [merged F2.5 baseline](https://github.com/jarojune/simulation-platform-framework/commit/37e1324fa8b27a804307f0a756d44d47e698ba2a) includes the accepted implementation through native replay. F2.6 adds integrated tests, stricter consistency checks and this review. The [decision register](f2-plan-decisions.md) records the scope of previous acceptances. See [future priorities](f2-future-priorities.md) separately.
+**Formally accepted on 2027-01-02.** The [merged F2.5 baseline](https://github.com/jarojune/simulation-platform-framework/commit/37e1324fa8b27a804307f0a756d44d47e698ba2a) includes the accepted implementation through native replay. F2.6 adds integrated tests, stricter consistency checks and this review. The [decision register](f2-plan-decisions.md) records the scope of previous acceptances. See [future priorities](f2-future-priorities.md) separately.
 
-## Decision requested
+## Owner disposition
 
-Recommend accepting the bounded T1 workflow after reviewing the open [plan decisions](f2-plan-decisions.md). Nine technical gates have supporting evidence. The final gate requires explicit owner acceptance. No phase acceptance or application release is implied by passing checks.
+The owner approved [F2-D1 through F2-D8](f2-plan-decisions.md) and formally accepted the bounded T1 workflow on 2027-01-02. The [reviewed implementation](https://github.com/jarojune/simulation-platform-framework/commit/9b74c95ba1e18e9c2bf8b0287171031009c55146) passed [GitHub Actions](https://github.com/jarojune/simulation-platform-framework/actions/runs/53246578866). This closes all ten F2 gates within that scope.
 
 ## What the demonstration establishes
 
@@ -25,7 +25,7 @@ The [direct baseline](../../tests/integration/t1.json) ends at 1.673600000000002
 | F2-AC07 | PROV-01, MOD-01 | [Exchange and rollback](../../tests/integration/storage.mjs), [contract invariants](../../tests/execution.test.mjs) | Transfer preserves bytes and signed zero. Invalid references, conflicting metadata, corruption, duplicate keys, unsupported versions and conflicting attempts are refused. |
 | F2-AC08 | RUN-01, PROV-01 | [Imported replay](../../tests/integration/storage.mjs), [native refusal cases](../../tests/thermal.test.mjs) | Native replay matches 11 checkpoints. An altered TA at step 50 or diagnostic at step 40 fails comparison. Missing native proof cannot pass. |
 | F2-AC09 | VAL-03, ENG-01 | [Evidence chain](../../tests/integration/storage.mjs), [scope checks](../../tests/conformance.test.mjs) | Original and replay descriptor, record and result preserve the integration source, scope, version and limitations. Physical validation remains not-established. |
-| F2-AC10 | All F2 scope | [Traceability](../../tests/f2-conformance.test.mjs), [verification](../../.github/workflows/foundation.yml) | Review materials and automated checks are in place. Owner disposition is pending. |
+| F2-AC10 | All F2 scope | [Traceability](../../tests/f2-conformance.test.mjs), [verification](../../.github/workflows/foundation.yml) | The owner approved all eight decisions and formally accepted F2 on 2027-01-02 after verification passed. |
 
 ## Closeout corrections and failure evidence
 

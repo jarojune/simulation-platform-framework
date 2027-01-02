@@ -1,6 +1,6 @@
 # F2 implementation plan — execution, storage and replay
 
-**Revision 0.2 · F2.6 closeout review · 2027-01-01**
+**Revision 0.2 · Accepted 2027-01-02 with the resolutions in the decision register**
 
 [Accepted F1 baseline](https://github.com/jarojune/simulation-platform-framework/commit/ba4fb47f8b0df06c4409d637fdbe1555b718cc42) · [Findings](review/f1-findings.md) · [Priorities](review/f1-future-priorities.md) · [Decision register](review/f2-plan-decisions.md)
 
@@ -16,7 +16,7 @@ This extends [ADR 0003](adr/0003-platform-contracts-execution-evidence-ai.md) an
 [roadmap](roadmap.md). F1 contracts and fixtures remain regression tests. F2 adds real
 integration evidence. Scope excludes application UI, water workflow acceptance, distributed
 execution, sweeps, optimization, AI, coupling execution, calibration and measured studies.
-No new solver or changes to engine tolerances. See the [closeout findings](review/f2-findings.md) for the implemented baseline and open decisions.
+No new solver or changes to engine tolerances. See the [closeout findings](review/f2-findings.md) for the implemented baseline and limitations.
 
 ## 2. Reference case and availability (D1–D2)
 
@@ -224,7 +224,4 @@ package publication or changes to solver behavior are authorized by this plannin
 
 ## 9. Review process
 
-Resolve [F2-D1 through F2-D8](review/f2-plan-decisions.md) in order. Record amendments
-and owner decisions before consolidating the plan. The owner authorized commencement of F2 on 2027-01-01.
-The specific reference case and exact tooling require owner sign-off before adoption.
-Bring changes in architecture, reproduction claims or acceptance scope back for review.
+The owner authorized commencement on 2027-01-01 and approved [F2-D1 through F2-D8](review/f2-plan-decisions.md) on 2027-01-02. The final resolutions govern the scope of the earlier proposals, including the deferred migration and real eviction tests under F2-D5. The owner formally accepted F2 on 2027-01-02.

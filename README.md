@@ -3,7 +3,7 @@
 Reusable application infrastructure for building engineering simulation products with independent,
 evidence-backed physics engines.
 
-**Status: F0 formally accepted 2026-12-21; F1 formally accepted 2026-12-22. F2.2 thermal integration accepted 2027-01-01. F2.3 worker lifecycle accepted 2027-01-01. F2.4 storage and exchange accepted 2027-01-01. F2.5 native replay accepted 2027-01-01. F2.6 pending owner review.** No production simulation runtime or
+**F2 formally accepted on 2027-01-02.** See the [approved decisions](docs/review/f2-plan-decisions.md) and [closeout findings](docs/review/f2-findings.md). No production simulation runtime or
 verified engineering application is supplied by this repository yet.
 
 ## Start here
