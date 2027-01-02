@@ -101,7 +101,12 @@ const intent = parseRecord("ExecutionIntent", input);
 const bundle = parseRecord("RunBundle", input);
 const approval = await approvals.authorize(intent);
 if (approval) {
-  await store.create(approval.intent, approval.approvalRef);
+  await store.create(approval.intent, approval.approvalRef, {
+    intent,
+    revision: bundle.revision,
+    descriptor: bundle.descriptor,
+    diagnostics: [],
+  });
   await executor.start(approval, (event) => store.append(event));
 }
 await executor.start(

@@ -1,3 +1,4 @@
+import { canonical, bounded, serialize } from "./json.js";
 import type {
   ArtifactDescriptor,
   Diagnostic,
@@ -18,7 +19,7 @@ export function validateOutput(
   const raw = message.nativeRecord;
   if (typeof raw !== "string" || raw.length > intent.limits.maxBundleBytes)
     throw Error("record size");
-  const record = JSON.parse(raw);
+  const record = bounded(raw, "native");
   if (
     frames.length !== 10 ||
     result.metadata.attemptId !== intent.attemptId ||
@@ -36,8 +37,7 @@ export function validateOutput(
     result.engineVersion !== r.engineVersion ||
     result.contractVersion !== 2 ||
     result.physicalValidation !== preview.descriptor.physicalValidation ||
-    JSON.stringify(result.evidence) !==
-      JSON.stringify(preview.descriptor.evidence) ||
+    canonical(result.evidence) !== canonical(preview.descriptor.evidence) ||
     record.format !== "simengr-run/1" ||
     record.engine !== r.engineId ||
     record.version !== r.engineVersion ||
@@ -50,6 +50,10 @@ export function validateOutput(
     Object.entries(r.parameters).some(([key, v]) => v !== record.params[key]) ||
     record.checkpoints.length !== 11 ||
     record.checkpoints[0].step !== 0 ||
+    record.checkpoints[0].obs.t !== 0 ||
+    ["TA", "TB", "TC"].some(
+      (key) => record.checkpoints[0].obs[key] !== r.parameters[key],
+    ) ||
     result.results.length !== 19 ||
     new Set(result.results.map((row) => row.key)).size !== 19
   )
@@ -101,7 +105,7 @@ export async function report(
       }),
     );
   }
-  await add("trace", JSON.stringify({ incomplete: !output, frames }));
+  await add("trace", serialize({ incomplete: !output, frames }));
   if (output) await add("native-record", output.raw);
   const record = parseRecord("RunRecord", {
     kind: "RunRecord",
