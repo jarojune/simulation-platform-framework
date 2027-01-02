@@ -12,7 +12,7 @@ import {
   type ArtifactSource,
 } from "@platform/core";
 import { pairLimits, type Preview } from "./protocol.js";
-import { encode, unpack, lineage } from "./bundle.js";
+import { encode, unpack, lineage, digest } from "./bundle.js";
 import { bounded, canonical } from "./json.js";
 import { integrity } from "./integrity.js";
 import {
@@ -50,7 +50,13 @@ function validatePreview(input: Preview) {
     canonical(revision.payload) !== canonical(r.parameters)
   )
     throw Error("preview-mismatch");
-  return { revision, intent, descriptor, diagnostics };
+  return {
+    revision,
+    intent,
+    descriptor,
+    diagnostics,
+    ...(input.replay ? { replay: input.replay } : {}),
+  };
 }
 
 export async function openRunStore(name = "simulation-platform") {
@@ -91,6 +97,15 @@ export async function openRunStore(name = "simulation-platform") {
     const preview = validatePreview(context);
     if (canonical(preview.intent) !== canonical(input) || !approvalRef.trim())
       throw Error("approval-mismatch");
+    if (preview.replay) {
+      const source = preview.replay.sourceId;
+      if (
+        source !== preview.intent.parentAttemptId ||
+        (await digest(await exportBundle(source))) !==
+          preview.replay.archiveSha256
+      )
+        throw Error("replay-parent-mismatch");
+    }
     const id = preview.intent.attemptId;
     const unlock = await acquire(lockName(id));
     if (!unlock) throw Error("active-writer");
@@ -239,6 +254,9 @@ export async function openRunStore(name = "simulation-platform") {
         attemptId: id,
         incomplete: true,
         reason: "interrupted",
+        ...(row.preview.replay
+          ? { replay: { ...row.preview.replay, comparison: null } }
+          : {}),
       },
       diagnostics: row.events.length
         ? row.events.flatMap((e) => e.diagnostics)

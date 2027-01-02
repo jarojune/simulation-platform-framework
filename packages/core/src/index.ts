@@ -8,3 +8,4 @@ export type {
   ArtifactSource,
   RunStore,
 } from "./execution.js";
+export { firstDifference, type Difference } from "./comparison.js";

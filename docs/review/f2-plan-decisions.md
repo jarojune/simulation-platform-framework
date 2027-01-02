@@ -76,3 +76,9 @@ eight storage scenarios passed. [GitHub Actions](https://github.com/jarojune/sim
 passed on the reviewed commit. The quota test used an injected error. Transaction
 rollback used real IndexedDB. Native replay after import remains in F2.5.
 The broader F2 decisions and phase closeout remain separate.
+
+## F2.5 commencement · 2027-01-01
+
+The owner directed “Commence F2.5” after PR #14 merged. The [native replay
+and reproduction comparison](../f2-5-replay.md) is under review. F2.5 acceptance
+and the broader F2 decisions remain open.

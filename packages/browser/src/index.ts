@@ -1,9 +1,16 @@
-import { pairLimits } from "./protocol.js";
+import {
+  loadReplay,
+  bindReplay,
+  compareReplay,
+  type ReplaySource,
+} from "./replay.js";
+import { pairLimits, type ReplayComparison } from "./protocol.js";
 import type { Diagnostic, JobEvent } from "@platform/contracts";
 import {
   parseRecord,
   type ApprovedExecution,
   type ExecutionPort,
+  type RunStore,
 } from "@platform/core";
 import type { Command, Frame, Preview, Reply } from "./protocol.js";
 import { report, validateOutput } from "./output.js";
@@ -27,20 +34,24 @@ export function createExecutor(
   confirm: Decision,
   clock: Clock = wall,
 ) {
-  const issued = new WeakMap<ApprovedExecution, Preview>();
+  const issued = new WeakMap<
+    ApprovedExecution,
+    { preview: Preview; source: ReplaySource | undefined }
+  >();
   const used = new Set<string>();
   let active: { id: string; cancel: () => void } | undefined;
 
-  async function approve(
+  async function prepare(
     model: unknown,
     requestId: string,
     attemptId: string,
     parentAttemptId?: string,
+    source?: ReplaySource,
   ): Promise<Ticket> {
     const revision = parseRecord("ModelRevision", model);
     if (used.has(attemptId)) throw Error("duplicate-attempt");
     const worker = spawn();
-    const preview = await new Promise<Preview>((resolve, reject) => {
+    const prepared = await new Promise<Preview>((resolve, reject) => {
       const stop = clock.after(pairLimits.timeoutMs, () =>
         reject(Error("preparation-timeout")),
       );
@@ -106,6 +117,7 @@ export function createExecutor(
         reject(e);
       }
     }).finally(() => worker.terminate());
+    const preview = source ? bindReplay(source, prepared) : prepared;
     const approvalRef = await confirm(preview);
     if (!approvalRef?.trim()) throw Error("approval-denied");
     const ticket = Object.freeze({
@@ -114,14 +126,16 @@ export function createExecutor(
       approvalRef,
       grant: Symbol(),
     });
-    issued.set(ticket, preview);
+    issued.set(ticket, { preview, source });
     return ticket;
   }
 
   const start: ExecutionPort["start"] = async (ticket, emit) => {
     const granted = issued.get(ticket);
     if (!granted) throw Error("approval-required");
-    const preview = granted;
+    const { preview, source } = granted;
+    let comparison: ReplayComparison | undefined;
+    let mismatchedRecord: string | undefined;
     if (active) throw Error("busy");
     issued.delete(ticket);
     const { intent } = preview;
@@ -224,6 +238,20 @@ export function createExecutor(
             output.raw + JSON.stringify({ incomplete: false, frames }),
           ).length;
           if (size > limits.maxBundleBytes) throw Error("budget");
+          if (source) {
+            comparison = compareReplay(
+              source,
+              frames,
+              output.result,
+              data.nativeCheck,
+              diagnostics,
+            );
+            if (expired()) return finish("timeout");
+            if (!comparison.matched) {
+              mismatchedRecord = output.raw;
+              return finish("invalid-output");
+            }
+          }
           return expired() ? finish("timeout") : finish(undefined, output);
         }
         if (data.type !== "frame") throw Error("unexpected message");
@@ -302,6 +330,7 @@ export function createExecutor(
             sequence: 0,
             intent,
             approvalRef: ticket.approvalRef,
+            ...(source ? { replaySource: source.raw } : {}),
           } satisfies Command);
         } catch {
           fail();
@@ -309,7 +338,15 @@ export function createExecutor(
       }
       const output = await end.promise;
       await writes;
-      return await report(preview, terminal!, frames, diagnostics, output);
+      return await report(
+        preview,
+        terminal!,
+        frames,
+        diagnostics,
+        output,
+        comparison,
+        mismatchedRecord,
+      );
     } finally {
       clearDeadline();
       clearGrace();
@@ -318,7 +355,29 @@ export function createExecutor(
     }
   };
   return {
-    approve,
+    approve(
+      model: unknown,
+      requestId: string,
+      attemptId: string,
+      parentAttemptId?: string,
+    ) {
+      return prepare(model, requestId, attemptId, parentAttemptId);
+    },
+    async approveReplay(
+      store: Pick<RunStore, "exportBundle">,
+      sourceId: string,
+      requestId: string,
+      attemptId: string,
+    ) {
+      const source = await loadReplay(store, sourceId);
+      return prepare(
+        source.bundle.revision,
+        requestId,
+        attemptId,
+        sourceId,
+        source,
+      );
+    },
     start,
     async cancel(id: string) {
       if (active?.id === id) active.cancel();

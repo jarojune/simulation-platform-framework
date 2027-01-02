@@ -1,3 +1,5 @@
+import { firstDifference } from "@platform/core";
+import { replayThermalPair } from "@platform/native";
 import baselineRecord from "./integration/t1.json" with { type: "json" };
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -187,4 +189,42 @@ test("deny missing or substituted approvals", async () => {
       runThermalPair(make(), { authorize: async () => authorization }),
       /approval-required/,
     );
+});
+
+test("exact comparison retains signed zero, diagnostic order and key identity", () => {
+  assert.deepEqual(firstDifference({ a: 1, b: -0 }, { b: 0, a: 1 }), {
+    field: "/b",
+    expected: -0,
+    actual: 0,
+  });
+  assert.equal(firstDifference({ a: 1, b: 2 }, { b: 2, a: 1 }), null);
+  assert.equal(
+    firstDifference({ diagnostics: ["a", "b"] }, { diagnostics: ["b", "a"] })
+      .field,
+    "/diagnostics/0",
+  );
+  assert.equal(firstDifference({ x: null }, {}).field, "/x");
+});
+test("fixed T1 replay refuses wrong identities, formats, starts and checkpoint schedules", () => {
+  const raw = direct(params).nativeRecord;
+  const record = JSON.parse(raw);
+  assert.equal(replayThermalPair(raw, raw).compared, 11);
+  for (const patch of [
+    { engine: "unknown" },
+    { version: "0.2.0" },
+    { contract: "3" },
+    { format: "simengr-run/2" },
+    { steps: 0 },
+    { steps: 101 },
+    { every: 20 },
+    { start: {} },
+    { seed: 2 },
+    { events: [{ type: "reset", step: 10, seed: 2 }] },
+    { checkpoints: record.checkpoints.slice(1) },
+    { params: { ...params, TA: 365 } },
+  ]) {
+    assert.throws(() =>
+      replayThermalPair(JSON.stringify({ ...record, ...patch }), raw),
+    );
+  }
 });
